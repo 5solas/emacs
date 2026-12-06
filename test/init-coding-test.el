@@ -24,9 +24,12 @@
            (print-escape-multibyte t)
            (exit-code
            (call-process (expand-file-name invocation-name invocation-directory)
-                         nil t nil
+                         ;; stdout만 결과로 읽고 stderr의 경고 메시지는 버림.
+                         nil '(t nil) nil
                          "-Q" "--batch"
                          "-L" init-coding-test--user-lisp-directory
+                         ;; git checkout 등으로 .el이 .elc보다 새로우면 낡은 .elc 대신 .el을 로드함.
+                         "--eval" "(setq load-prefer-newer t)"
                          "-l" "init-coding"
                          "--eval" "(init-coding-setup)"
                          "--eval" (format "(prin1 %S)" form))))
