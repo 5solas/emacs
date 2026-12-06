@@ -24,7 +24,9 @@
             "~/.authinfo"
             "~/.netrc"))
 
-(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+;; Emacs 31은 user-lisp/를 시작 시 자동으로 byte-compile하고 load-path에 추가함.
+;; 30 이하 또는 user-lisp-auto-scrape를 끈 경우에도 로드되도록 직접 추가함(중복 추가는 무시됨).
+(add-to-list 'load-path (expand-file-name "user-lisp" user-emacs-directory))
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (package-initialize)
 
@@ -34,6 +36,7 @@
     (package-refresh-contents)))
 
 (require 'use-package)
+(require 'init-env)
 (require 'emacs-jira-bridge)
 
 (use-package jira
