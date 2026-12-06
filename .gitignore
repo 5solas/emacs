@@ -1,0 +1,14 @@
+elpa/
+eln-cache/
+auto-save-list/
+org-jira/
+transient/
+url/
+places
+recentf
+projects
+custom.el
+*.elc
+*~
+#*#
+.authinfo*
