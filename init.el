@@ -1,11 +1,12 @@
 ;;; -*- lexical-binding: t; coding: utf-8; -*-
 
-;; Windows 기본 인코딩(cp949) 환경에서 Jira REST API의 UTF-8 응답이나
-;; 로컬 .org 동기화 파일의 한글이 깨지는 현상을 방지하기 위해 UTF-8을 강제함.
-(prefer-coding-system 'utf-8)
-(set-default-coding-systems 'utf-8)
-(set-terminal-coding-system 'utf-8)
-(set-keyboard-coding-system 'utf-8)
+;; Emacs 31은 user-lisp/를 시작 시 자동으로 byte-compile하고 load-path에 추가함.
+;; 30 이하 또는 user-lisp-auto-scrape를 끈 경우에도 로드되도록 직접 추가함(중복 추가는 무시됨).
+(add-to-list 'load-path (expand-file-name "user-lisp" user-emacs-directory))
+
+;; UTF-8 기본 정책과 한글(cp949) 자동 판별. 파일을 읽기 전에 적용해야 하므로 가장 먼저 둠.
+(require 'init-coding)
+(init-coding-setup)
 
 (require 'package)
 
@@ -24,7 +25,6 @@
             "~/.authinfo"
             "~/.netrc"))
 
-(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (package-initialize)
 
@@ -34,6 +34,7 @@
     (package-refresh-contents)))
 
 (require 'use-package)
+(require 'init-env)
 (require 'emacs-jira-bridge)
 
 (use-package jira

@@ -5,7 +5,7 @@
 (require 'org)
 (require 'auth-source)
 
-;; init.el 없이 단독 실행하거나 -L lisp 없이 로드할 때도 lisp/emacs-jira-bridge.el을 찾을 수 있도록 함.
+;; init.el 없이 단독 실행하거나 -L user-lisp 없이 로드할 때도 user-lisp/emacs-jira-bridge.el을 찾을 수 있도록 함.
 (let* ((test-file-path (or load-file-name buffer-file-name))
        (test-directory (when test-file-path
                          (file-name-directory test-file-path)))
@@ -13,7 +13,7 @@
                                  (file-name-directory
                                   (directory-file-name test-directory))))
        (lisp-directory (when project-root-directory
-                         (expand-file-name "lisp" project-root-directory))))
+                         (expand-file-name "user-lisp" project-root-directory))))
   (when (and lisp-directory (file-directory-p lisp-directory))
     (add-to-list 'load-path lisp-directory)))
 

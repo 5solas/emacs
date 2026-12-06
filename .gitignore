@@ -12,3 +12,9 @@ custom.el
 *~
 #*#
 .authinfo*
+.user-lisp-autoloads.el
+
+# 조사 산출물 (로컬 전용)
+research_notes/
+reports/
+NEWS31
