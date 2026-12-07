@@ -7,12 +7,29 @@ url/
 places
 recentf
 projects
+projects.eld
 custom.el
 *.elc
 *~
 #*#
 .authinfo*
 .user-lisp-autoloads.el
+package-quickstart.el
+
+# 모듈이 만드는 로컬 파일
+tree-sitter/
+.cache/
+org-clock-save.el
+org-persist/
+.org-id-locations
+dape-breakpoints
+debug-adapters/
+
+# 비밀값이 들어 있는 실행 중 파일
+# request.el(jira.el, org-jira)의 쿠키 저장소: Jira 세션 쿠키
+request/
+# emacsclient 인증 키(데몬 실행 중)
+server/
 
 # 조사 산출물 (로컬 전용)
 research_notes/

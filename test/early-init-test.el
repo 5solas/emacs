@@ -10,6 +10,8 @@
     (directory-file-name
      (file-name-directory (or load-file-name buffer-file-name))))))
 
+(defvar package-quickstart)
+
 (defconst early-init-test--fake-handler
   (cons "\\.early-init-test-never-matches\\'" #'ignore)
   "시작 전 상태를 흉내 내기 위한 파일 핸들러 항목.")
@@ -22,6 +24,7 @@
       (let ((gc-cons-threshold 800000)
             (file-name-handler-alist (list early-init-test--fake-handler))
             (package-enable-at-startup t)
+            (package-quickstart nil)
             (read-process-output-max 65536)
             (load-prefer-newer nil)
             (inhibit-compacting-font-caches nil)
@@ -41,6 +44,13 @@
   (early-init-test--call-with-isolated-startup
    (lambda ()
      (should (null package-enable-at-startup)))))
+
+(ert-deftest early-init-test-enables-package-quickstart ()
+  ;; ELPA의 Org·Eglot처럼 내장 패키지를 대체하는 패키지는 활성화할 때마다 이미 로드된
+  ;; 파일을 모두 검사하므로(Windows에서 Org 하나에 약 2초) quickstart로 이를 건너뜀.
+  (early-init-test--call-with-isolated-startup
+   (lambda ()
+     (should (eq package-quickstart t)))))
 
 (ert-deftest early-init-test-restores-file-handlers-before-command-line-files ()
   ;; after-init-hook은 명령줄 파일(예: emacs secrets.gpg)을 열기 전에 실행되므로

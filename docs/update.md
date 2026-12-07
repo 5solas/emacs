@@ -1,13 +1,15 @@
 # 업데이트 방법
 
-업데이트 대상은 네 가지이고, 각각 방법이 다릅니다.
+업데이트 대상마다 방법이 다릅니다.
 
 | 대상 | 어디에 있나 | 방법 |
 |---|---|---|
 | 이 설정 저장소 | Git | `git pull` |
-| MELPA/ELPA 패키지 | `elpa/` (Git 추적 안 함) | `M-x package-upgrade-all` |
-| Emacs 본체 | scoop | `scoop update emacs` |
-| 외부 도구 | scoop, npm, uv 등 | 각 도구의 업데이트 명령 |
+| MELPA/ELPA 패키지 | `elpa/` (Git 추적 안 함) | `M-x package-upgrade-all` (2절) |
+| Emacs 본체 | scoop | `scoop update emacs` (3절) |
+| 외부 도구 | scoop, npm, uv, rustup | 각 도구의 업데이트 명령 (4절) |
+| tree-sitter 문법 | `tree-sitter/` (Git 추적 안 함) | 지우고 `M-x init-prog-install-grammars` (5절) |
+| PowerShell 언어 서버 | `.cache/powershell/` (Git 추적 안 함) | `M-x powershell-install-langserver` 다시 실행 (5절) |
 
 어떤 업데이트를 했든 마지막에는 **테스트 실행 → Emacs 재시작 → 환경 점검** 순서로 확인합니다.
 
@@ -25,7 +27,7 @@ emacs -Q --batch -l test/run-tests.el
 
 Emacs를 다시 시작하면 `user-lisp/`의 바뀐 모듈이 자동으로 다시 컴파일됩니다. 시작 시 `load-prefer-newer`가 켜져 있으므로, `.elc`가 낡았더라도 새 `.el`이 로드됩니다.
 
-다른 PC에서 처음 받을 때는 `elpa/`가 비어 있으므로 첫 시작에 MELPA에서 패키지를 설치합니다(인터넷 필요).
+다른 PC에서 처음 받을 때는 `elpa/`가 비어 있으므로 첫 시작에 GNU ELPA와 MELPA에서 패키지 약 40개를 설치합니다(약 4~5분, 인터넷 필요). 새 버전의 설정이 새 패키지를 쓰면, 다음 시작 때 그 패키지만 자동으로 설치됩니다.
 
 ## 2. 패키지 업데이트
 
@@ -40,9 +42,13 @@ Emacs 안에서:
 
 업데이트 후에는 Emacs를 다시 시작하고 `C-c j v`로 Jira 연동을 확인합니다.
 
-**Emacs에 내장된 패키지를 새 버전으로 올릴 때** (예: Eglot 1.26, Org 9.8.13): 내장 패키지는 기본적으로 업데이트 대상이 아닙니다. 설정 모듈에서 `use-package`에 `:pin gnu`를 붙여 GNU ELPA 버전을 명시적으로 설치합니다. 이 작업은 로드맵 1단계에서 모듈로 추가할 예정입니다.
+**패키지 활성화 정보(quickstart).** 시작을 빠르게 하려고 설치된 패키지의 활성화 정보를 `package-quickstart.el` 한 파일에 모아 둡니다. Emacs 안에서 설치·업데이트·삭제하면 이 파일이 자동으로 다시 만들어집니다. 탐색기 등으로 `elpa/` 안의 폴더를 직접 지우거나 옮겼다면 `M-x package-quickstart-refresh`를 실행하고 다시 시작하세요. 시작 중 설치하다가 Emacs를 닫아 파일에 빠진 패키지가 있으면, 다음 시작 때 자동으로 활성화하고 파일을 다시 만듭니다.
 
-**문제가 생기면:** `elpa/`는 Git이 추적하지 않으므로 Git으로 되돌릴 수 없습니다. 해당 패키지 폴더(`elpa/<패키지>-<버전>`)를 지우고 Emacs를 다시 시작하면 `use-package :ensure`가 최신 버전으로 다시 설치합니다.
+**Emacs에 내장된 패키지의 새 버전 (Eglot, Org).** 내장 패키지는 `package-upgrade-all`의 대상이 아닙니다. 이 설정은 시작할 때 Eglot 1.26 이상(`init-prog`)과 Org 9.8.13 이상(`init-org`)이 설치되어 있는지 확인하고, 없을 때만 GNU ELPA에서 서명을 확인해 설치합니다. 이미 설치되어 있으면 네트워크에 접속하지 않습니다. 그보다 새 버전으로 올리려면 `M-x package-upgrade RET eglot`(또는 `org`) 후 다시 시작합니다. Eglot 업그레이드에 실패하면 `elpa/init-prog-eglot-upgrade-failed` 파일이 생기고 이후로는 시도하지 않으므로, 원인을 해결한 뒤 `M-x init-prog-ensure-eglot-version`으로 다시 시도합니다.
+
+**서명 확인.** GNU ELPA 패키지는 gpg로 서명을 확인한 뒤 설치합니다. Git for Windows에 들어 있는 gpg(MSYS 빌드)는 `D:/...` 같은 Windows 경로를 이해하지 못하는데, `user-lisp/init-package.el`이 자동으로 `/d/...` 형식으로 바꿔 줍니다. 서명 키는 `elpa/gnupg/`에 있습니다.
+
+**문제가 생기면:** `elpa/`는 Git이 추적하지 않으므로 Git으로 되돌릴 수 없습니다. 해당 패키지 폴더(`elpa/<패키지>-<버전>`)를 지우고 `M-x package-quickstart-refresh` 후 Emacs를 다시 시작하면 최신 버전으로 다시 설치됩니다. 전부 새로 받으려면 Emacs를 끈 상태에서 `elpa/`와 `package-quickstart.el`을 지우고 시작합니다.
 
 ## 3. Emacs 본체 업데이트
 
@@ -67,12 +73,25 @@ scoop update emacs
 ## 4. 외부 도구 업데이트
 
 ```powershell
-scoop update *          # scoop으로 설치한 도구 전체
+scoop update *                       # scoop으로 설치한 도구 전체 (git, ripgrep, fd, llvm, gcc, nodejs, uv, pwsh 등)
+rustup update                        # Rust와 rust-analyzer
+uv tool upgrade --all                # ty, ruff, Blinter
+npm update -g                        # typescript(tsc), typescript-language-server, bash-language-server
 ```
+
+- TypeScript: 전역 `tsc`가 7 이상이면 `tsc --lsp`를 언어 서버로 씁니다. 프로젝트의 `node_modules`에 TypeScript 5·6이 있으면 그 프로젝트에서는 `typescript-language-server`를 씁니다.
+- Python 디버거(debugpy)는 프로젝트마다 설치하므로 프로젝트에서 `uv sync --upgrade` 등으로 올립니다.
+- 업데이트 후 언어 서버가 이상하면 해당 버퍼에서 `M-x eglot-reconnect`.
 
 도구가 새로 필요해지거나 이름이 바뀌면 `init-env-required-tools`에도 반영합니다(`user-lisp/init-env.el`). PATH가 바뀐 경우 Emacs를 다시 시작해야 `exec-path`에 반영됩니다.
 
-## 5. 설정 기능 추가하기
+## 5. tree-sitter 문법과 PowerShell 언어 서버
+
+**tree-sitter 문법.** `M-x init-prog-install-grammars`는 아직 없는 문법만 설치합니다. 문법은 Emacs 31.1의 ts 모드와 맞는 커밋으로 고정되어 있습니다(`user-lisp/init-prog.el`의 문법 목록). Emacs를 업데이트했거나 고정 커밋을 바꿨다면, Emacs를 끈 상태에서 `tree-sitter/` 폴더의 `.dll`을 지우고 Emacs를 시작해 다시 실행합니다(git과 gcc 필요). 설치할 언어 목록은 `init-prog-grammar-languages`로 바꿀 수 있습니다.
+
+**PowerShell Editor Services.** `.cache/powershell/`에 설치되어 있습니다. 새 버전으로 바꾸려면 Emacs를 끈 상태에서 그 폴더를 지우고 `M-x powershell-install-langserver`를 다시 실행합니다.
+
+## 6. 설정 기능 추가하기
 
 새 기능은 다음 순서로 추가합니다. 기존 모듈들도 모두 이 방식으로 만들었습니다.
 
@@ -91,7 +110,9 @@ scoop update *          # scoop으로 설치한 도구 전체
    ```
    - 첫 줄의 `lexical-binding` 쿠키는 필수입니다. 없으면 Emacs 31이 경고합니다.
    - 아직 설치되지 않았을 수 있는 패키지의 변수와 함수는 `defvar`, `declare-function`으로 선언해 컴파일 경고를 막습니다.
-4. **`init.el`에 연결:** `(require 'init-<기능>)`과 필요하면 설정 함수 호출.
+   - MELPA 패키지를 `use-package :ensure t`로 쓸 때 주의: Emacs 31은 패키지를 활성화하기 전에 `user-lisp/`를 컴파일하므로, 그대로 쓰면 설치가 컴파일할 때 한 번만 시도되고 실행할 때는 일어나지 않습니다. 기존 모듈처럼 `use-package` 식을 실행 시점에 펼치세요(예: `init-completion--use-package` 매크로, `(eval '(use-package ...) t)`).
+   - Emacs에 내장되어 있으면서 GNU ELPA에 새 버전이 있는 패키지(xref, eglot, flymake, jsonrpc, project, org)는 컴파일 중에 로드하면 안 됩니다. `with-eval-after-load`로 설정하세요. `user-lisp-test.el`이 이를 확인합니다.
+4. **연결:** `user-lisp/init-modules.el`의 `init-feature-modules` 목록에 모듈 이름을 추가합니다. 모듈은 로드만으로 설정이 끝나야 합니다(로드 시 오류는 경고로 바뀌고 다른 모듈은 계속 로드됨).
 5. **확인:** `emacs -Q --batch -l test/run-tests.el` 통과, 실제로 Emacs를 시작해 `*Warnings*`가 없는지 확인.
 6. **커밋과 통합:** 기능 단위로 커밋하고 `git merge --no-ff`로 통합 브랜치에 합칩니다.
 

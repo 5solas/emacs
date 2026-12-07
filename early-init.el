@@ -22,6 +22,10 @@
 
 ;; init.el이 package-initialize를 직접 호출하므로 시작 시 중복 활성화를 막음.
 (setq package-enable-at-startup nil)
+;; 패키지 활성화 정보를 package-quickstart.el 하나로 모아 시작 시 읽음. ELPA의 Org·Eglot처럼
+;; 내장 패키지를 대체하는 패키지는 그냥 활성화하면 이미 로드된 파일을 모두 검사하느라
+;; Windows에서 수 초가 걸림. 패키지를 설치·삭제하면 Emacs가 이 파일을 자동으로 갱신함.
+(setq package-quickstart t)
 
 ;; LSP 서버의 대용량 JSON 응답을 한 번에 읽도록 기본값(64 KB)보다 크게 잡음.
 (setq read-process-output-max (* 1024 1024))

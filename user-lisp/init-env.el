@@ -8,9 +8,13 @@
   :group 'environment)
 
 (defcustom init-env-required-tools
-  '("git" "rg" "fd" "gcc" "clangd" "rust-analyzer" "uv" "node" "pwsh" "ctags")
+  '("git" "rg" "fd" "gcc" "clangd" "rust-analyzer" "uv" "node" "pwsh" "ctags"
+    "ty" "ruff" "typescript-language-server" "tsc" "lldb-dap"
+    "bash-language-server" "shellcheck" "shfmt" "blinter")
   "설정이 사용하는 외부 도구 실행 파일 이름 목록.
-gcc는 tree-sitter 문법 컴파일, ctags(universal-ctags)는 citre에 필요함."
+gcc는 tree-sitter 문법 컴파일, ctags(universal-ctags)는 citre, ty·ruff는 Python,
+lldb-dap은 C/Rust 디버깅, bash-language-server·shellcheck·shfmt는 Bash,
+blinter는 Batch 린트에 필요함."
   :type '(repeat string)
   :group 'init-env)
 
