@@ -22,6 +22,7 @@
 - 기존 키 `C-w`, `M-w`, `C-y`, `C-/`, `C-?`, `C-M-_`, `C-x u`(vundo로 바꾸지 않음, 아래 Task 1) 동작 유지.
 - API 키는 환경 변수·인자로만 전달하고 파일(저장소·홈 설정 포함)·로그·`*Messages*`에 남기지 않음.
 - 커밋 메시지 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- 문서 갱신은 `AGENTS.md` 규칙을 따름: 각 Task가 자기 기능의 README·`docs/usage.md`·`docs/update.md` 갱신을 같은 커밋에 넣고, `AGENTS.md`의 완료 확인 목록을 통과해야 Task 완료.
 - `init-feature-modules` 최종 값: `'(init-font init-input init-editing init-completion init-recent init-git init-prog init-tags init-shell init-org init-llm init-agent)`. 각 Task는 자기 모듈을 이 순서 위치에 넣고 `test/init-modules-test.el`의 기대값도 함께 고침.
 
 ## Review Focus
@@ -52,7 +53,8 @@
 - [ ] **Step 3: 실행해 실패 확인** — `emacs -Q --batch -l test/init-editing-test.el -f ert-run-tests-batch-and-exit` → 키 조회가 nil이어서 FAIL.
 - [ ] **Step 4: 구현** — `keymap-global-set`으로 위 키 지정. vundo는 `(eval '(use-package vundo :ensure t :commands vundo :bind ("C-c u" . vundo)) t)`. 모듈 주석에 `C-Insert`/`S-Insert`/`S-Delete` 기본 키 언급. `init-feature-modules`에 `init-editing` 추가(Global Constraints 순서).
 - [ ] **Step 5: 통과 확인** — 같은 명령 PASS, 전체 테스트 PASS, 시작 경고 `clean`.
-- [ ] **Step 6: 커밋** — `git add user-lisp/init-editing.el test/init-editing-test.el user-lisp/init-modules.el test/init-modules-test.el` → `Add one-hand paste and undo/redo keys with vundo`.
+- [ ] **Step 6: 문서** — usage.md에 편집 키 절(새 절, 목차 연결: `M-z`, `M-Z`, `C-z`, `C-S-z`, `C-c u`, 기본 `C-Insert`/`S-Insert`/`S-Delete`)과 단축키 요약, README 기능 표·디렉터리 구조, update.md 2절(vundo).
+- [ ] **Step 7: 커밋** — 위 파일과 문서 → `Add one-hand paste and undo/redo keys with vundo`.
 
 ### Task 2: 최근 파일 시작 화면 (`init-recent`)
 
@@ -82,7 +84,8 @@
 - [ ] **Step 2: 실패 확인** — 단일 파일 실행 FAIL.
 - [ ] **Step 3: 구현** — `recentf`는 `(recentf-mode 1)`을 `after-init-hook`에서 켬. 시작 화면은 `emacs-startup-hook`에서 `(init-recent--should-show-at-startup-p (window-buffer))`이면 `init-recent-show`로 전환(`initial-buffer-choice`는 쓰지 않음: 명령줄 파일과 창을 나누고 emacsclient에도 적용되기 때문). 시작 화면이 보일 때는 `inhibit-startup-screen`을 t로 둠. 줄마다 파일 경로를 텍스트 속성으로 저장. 머리 줄에 `C-x C-r: 전체 검색`.
 - [ ] **Step 4: 통과 확인** — 단일·전체 테스트 PASS, 시작 경고 `clean`.
-- [ ] **Step 5: 커밋** — `Show the 20 most recent files at startup with C-x C-r search`.
+- [ ] **Step 5: 문서** — usage.md 최근 파일 절(시작 화면 키, 띄우지 않는 경우, `C-x C-r`, `C-c r`)과 단축키 요약, README 기능 표·디렉터리 구조.
+- [ ] **Step 6: 커밋** — `Show the 20 most recent files at startup with C-x C-r search`.
 
 ### Task 3: 시작 시간 단축
 
@@ -106,7 +109,8 @@
   - `emacs-jira-bridge.el`: `transient-define-prefix`를 새 파일로 옮기고 require 정리. 필요한 함수는 `declare-function`.
   - `init-org.el`: `(require 'transient)` 제거, `transient-get-suffix`/`transient-append-suffix`는 `declare-function`, 마지막 호출을 `with-eval-after-load 'emacs-jira-bridge-menu`로.
 - [ ] **Step 5: 통과 확인** — 전체 테스트 PASS(`emacs-jira-test`, `init-org-test` 포함), 시작 경고 `clean`, GUI에서 `C-c j`로 메뉴가 열리고 `a`/`t` 항목이 보임(수동 확인).
-- [ ] **Step 6: 커밋** — `Skip browse-url PATH scan and load the Jira menu on first use`.
+- [ ] **Step 6: 문서** — README 디렉터리 구조(`emacs-jira-bridge-menu.el`)와 "시작 성능" 행의 시간(이 Task의 측정값, 최종값은 Task 6에서 다시 갱신), usage.md의 처음 시작 설명에 바뀐 점이 있으면 반영.
+- [ ] **Step 7: 커밋** — `Skip browse-url PATH scan and load the Jira menu on first use`.
 
 ### Task 4: citre를 Eglot 뒤에 잇기 (`init-tags`)
 
@@ -131,7 +135,8 @@
 - [ ] **Step 2: 실패 확인.**
 - [ ] **Step 3: 구현** — 위 Interfaces 그대로. `M-.`/`M-?`는 xref 기본 키를 그대로 씀.
 - [ ] **Step 4: 통과 확인** — 단일·전체 PASS, 시작 경고 `clean`, `init-prog-test`의 Eglot 테스트가 깨지지 않음.
-- [ ] **Step 5: 커밋** — `Fall back from Eglot to citre tags for C/C++ xref`.
+- [ ] **Step 5: 문서** — usage.md 10절에 citre(tags 만들기 `M-x citre-update-this-tags-file`, `M-.`/`M-?`가 Eglot 다음 citre로 이어지는 동작), README 기능 표·디렉터리 구조·진행 상황(citre 완료), update.md 2절(citre).
+- [ ] **Step 6: 커밋** — `Fall back from Eglot to citre tags for C/C++ xref`.
 
 ### Task 5: 코딩 에이전트 (`init-agent`)
 
@@ -167,15 +172,16 @@
 - [ ] **Step 4: 구현** — 위 Interfaces. agent-shell 변수·함수는 설치된 소스에서 이름을 확인(조사 시점: `agent-shell-qwen-environment`, `agent-shell-qwen-authentication`, `agent-shell-qwen-make-authentication`, `agent-shell-make-environment-variables`, `agent-shell-qwen-start`, `agent-shell-anthropic-start-claude-code`, `agent-shell-google-start-gemini`).
 - [ ] **Step 5: 통과 확인** — 단일·전체 PASS, 시작 경고 `clean`, 시작 시 `agent-shell`이 로드되지 않음(`startup-test`에 `(featurep 'agent-shell)` nil 확인 추가).
 - [ ] **Step 6: 수동 확인** — GUI에서 `C-c a` → Claude Code, Gemini CLI가 각각 대화 버퍼를 열고 한글 질문에 응답(개인 계정). 가능하면 로컬 가짜 OpenAI 호환 서버(init-llm 테스트의 것)로 Qwen Code 연결 확인, 안 되면 미검증으로 기록.
-- [ ] **Step 7: 커밋** — `Add agent-shell with Claude Code, Gemini CLI and gateway Qwen Code`.
+- [ ] **Step 7: 문서** — usage.md 새 절 "코딩 에이전트"(`C-c a`, npm 설치, Claude·Gemini 첫 로그인, 회사 게이트웨이는 13절 gptel 설정 공용, 미검증: 실제 게이트웨이의 Qwen 호출)와 목차·단축키 요약, README 기능 표·디렉터리 구조·진행 상황(agent-shell 완료)·미검증 문장, update.md 2절(agent-shell)·4절(npm 전역 도구 업데이트).
+- [ ] **Step 8: 커밋** — `Add agent-shell with Claude Code, Gemini CLI and gateway Qwen Code`.
 
-### Task 6: 문서·측정·통합
+### Task 6: 측정·문서 대조·통합
 
 **Files:**
 - Modify: `README.md`, `docs/usage.md`, `docs/superpowers/plans/2026-12-08-editing-startup-agents.md`(구현 결과 절), `docs/superpowers/plans/2026-12-07-modern-stack.md`(Task 0~6, 8~9 체크박스 `[x]`)
 
 - [ ] **Step 1: 최종 측정** — Task 3 Step 1과 같은 방법으로 batch·GUI 각 3회. 시작 시간이 기준보다 늘었으면 원인을 찾아 고친 뒤 다시 측정.
-- [ ] **Step 2: 문서** — usage.md에 편집 키(`M-z`, `M-Z`, `C-z`, `C-S-z`, `C-c u`, `C-Insert`/`S-Insert`/`S-Delete`), 최근 파일(`C-x C-r`, `C-c r`, 화면 키), citre(tags 만들기 `M-x citre-update-this-tags-file`, `M-.`/`M-?` 동작), 에이전트(`C-c a`, npm 설치, Claude·Gemini 첫 로그인, 회사 게이트웨이는 gptel 설정 공용), 시작 시간 측정값, 미검증 항목(Qwen 실제 게이트웨이). README 기능 목록 갱신.
+- [ ] **Step 2: 문서 대조** — 기능별 문서는 각 Task에서 이미 갱신됨. 여기서는 최종 시작 시간을 README에 반영하고, `AGENTS.md` 완료 확인 목록으로 문서 전체를 코드와 대조(키·명령 이름, 목차 앵커, 미검증 항목). 이 계획의 "구현 결과" 절 작성.
 - [ ] **Step 3: 전체 확인** — 전체 테스트(`EMACS_TEST_GUI=1` 포함) PASS, 시작 경고 `clean`.
 - [ ] **Step 4: 커밋 후 머지** — 문서 커밋, `git switch main && git merge --no-ff hgjo/w17-editing-startup-agents`. 푸시는 사용자 확인 후.
 

@@ -56,7 +56,8 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 │   ├── init-llm.el        ; gptel + 사내 게이트웨이
 │   └── emacs-jira-bridge.el
 ├── test/                  ; ERT 테스트. run-tests.el이 전부 실행
-└── docs/                  ; 사용 방법, 업데이트 방법, 설계·구현 계획(superpowers/)
+├── docs/                  ; 사용 방법, 업데이트 방법, 설계·구현 계획(superpowers/)
+└── AGENTS.md              ; 작업 규칙 (기능을 바꿀 때마다 사용자 문서 갱신)
 ```
 
 Git이 추적하지 않는 것:

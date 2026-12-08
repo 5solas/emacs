@@ -114,7 +114,8 @@ npm update -g                        # typescript(tsc), typescript-language-serv
    - Emacs에 내장되어 있으면서 GNU ELPA에 새 버전이 있는 패키지(xref, eglot, flymake, jsonrpc, project, org)는 컴파일 중에 로드하면 안 됩니다. `with-eval-after-load`로 설정하세요. `user-lisp-test.el`이 이를 확인합니다.
 4. **연결:** `user-lisp/init-modules.el`의 `init-feature-modules` 목록에 모듈 이름을 추가합니다. 모듈은 로드만으로 설정이 끝나야 합니다(로드 시 오류는 경고로 바뀌고 다른 모듈은 계속 로드됨).
 5. **확인:** `emacs -Q --batch -l test/run-tests.el` 통과, 실제로 Emacs를 시작해 `*Warnings*`가 없는지 확인.
-6. **커밋과 통합:** 기능 단위로 커밋하고 `git merge --no-ff`로 통합 브랜치에 합칩니다.
+6. **문서 갱신:** 같은 작업 안에서 README, `docs/usage.md`, `docs/update.md`의 해당 부분을 갱신합니다. 갱신할 곳과 확인 목록은 [AGENTS.md](../AGENTS.md)에 있습니다.
+7. **커밋과 통합:** 기능 단위로 커밋하고 `git merge --no-ff`로 통합 브랜치에 합칩니다.
 
 ### 실제 시작 과정을 그대로 확인하는 방법
 
