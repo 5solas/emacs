@@ -46,6 +46,6 @@
 
 (ert-deftest init-modules-test-feature-module-list ()
   (should (equal init-feature-modules
-                 '(init-font init-input init-editing init-completion init-recent init-git init-prog init-shell init-org init-llm))))
+                 '(init-font init-input init-editing init-completion init-recent init-git init-prog init-tags init-shell init-org init-llm))))
 
 (provide 'init-modules-test)

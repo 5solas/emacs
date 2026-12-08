@@ -46,6 +46,9 @@
              '(let ((state
                      (list :transient (featurep 'transient)
                            :dired (featurep 'dired)
+                           :citre (featurep 'citre)
+                           :eglot (featurep 'eglot)
+                           :xref (featurep 'xref)
                            :firefox (and (boundp 'browse-url-firefox-program)
                                          browse-url-firefox-program)
                            :chrome (and (boundp 'browse-url-chrome-program)
@@ -78,7 +81,11 @@
 (ert-deftest startup-test-heavy-features-not-loaded ()
   (let ((state (startup-test--state)))
     (should-not (plist-get state :transient))
-    (should-not (plist-get state :dired))))
+    (should-not (plist-get state :dired))
+    ;; C/C++ 이어 찾기(init-tags)는 M-.를 처음 쓸 때 xref·citre를 로드함.
+    (should-not (plist-get state :citre))
+    (should-not (plist-get state :eglot))
+    (should-not (plist-get state :xref))))
 
 (ert-deftest startup-test-browse-url-programs ()
   (let ((state (startup-test--state)))

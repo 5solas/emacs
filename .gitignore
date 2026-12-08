@@ -24,6 +24,9 @@ org-persist/
 .org-id-locations
 dape-breakpoints
 debug-adapters/
+# citre(ctags) 기본 tags 파일 이름(citre-tags-file-names)
+tags
+.tags
 
 # 비밀값이 들어 있는 실행 중 파일
 # request.el(jira.el, org-jira)의 쿠키 저장소: Jira 세션 쿠키

@@ -126,17 +126,17 @@
   - 훅: 모드 훅과 `eglot-managed-mode-hook`에서 `(add-hook 'xref-backend-functions #'init-tags-xref-backend nil t)` — Eglot이 자기 백엔드를 버퍼 로컬 맨 앞에 넣은 뒤에도 `init-tags`가 맨 앞에 오도록.
 - Consumes: citre(`(eval '(use-package citre :ensure t :defer t) t)`, `citre-config`는 쓰지 않음 — 자동 활성화 대신 위 백엔드가 호출).
 
-- [ ] **Step 1: 실패하는 테스트 작성** — 가짜 백엔드 두 개(`init-tags-test-eglot`, `init-tags-test-citre`)를 `cl-defmethod`로 정의하고 `cl-letf`로 `init-tags--primary-backend`/`init-tags--fallback-backend`(내부 함수, 백엔드 심볼 반환)를 바꿔 끼움:
+- [x] **Step 1: 실패하는 테스트 작성** — 가짜 백엔드 두 개(`init-tags-test-eglot`, `init-tags-test-citre`)를 `cl-defmethod`로 정의하고 `cl-letf`로 `init-tags--primary-backend`/`init-tags--fallback-backend`(내부 함수, 백엔드 심볼 반환)를 바꿔 끼움:
   - `init-tags-test-primary-wins`: 둘 다 결과가 있으면 primary 결과만.
   - `init-tags-test-fallback-when-empty`: primary 빈 목록 → fallback 결과. definitions와 references 둘 다.
   - `init-tags-test-fallback-error-is-empty`: fallback이 `error` → 빈 목록, 오류 없음.
   - `init-tags-test-backend-first`: `c-ts-mode` 버퍼(문법 없으면 `c-mode`)에서 `(xref-find-backend)`가 `init-tags`.
   - `init-tags-test-real-ctags` (skip unless `ctags`·citre 있음): 임시 C 프로젝트(`a.c`에 `int foo(void)`, `b.c`에서 호출)에 `ctags -R`로 tags 생성, Eglot 없이 `xref-backend-definitions`가 `a.c`의 위치를 반환.
-- [ ] **Step 2: 실패 확인.**
-- [ ] **Step 3: 구현** — 위 Interfaces 그대로. `M-.`/`M-?`는 xref 기본 키를 그대로 씀.
-- [ ] **Step 4: 통과 확인** — 단일·전체 PASS, 시작 경고 `clean`, `init-prog-test`의 Eglot 테스트가 깨지지 않음.
-- [ ] **Step 5: 문서** — usage.md 10절에 citre(tags 만들기 `M-x citre-update-this-tags-file`, `M-.`/`M-?`가 Eglot 다음 citre로 이어지는 동작), README 기능 표·디렉터리 구조·진행 상황(citre 완료), update.md 2절(citre).
-- [ ] **Step 6: 커밋** — `Fall back from Eglot to citre tags for C/C++ xref`.
+- [x] **Step 2: 실패 확인.**
+- [x] **Step 3: 구현** — 위 Interfaces 그대로. `M-.`/`M-?`는 xref 기본 키를 그대로 씀.
+- [x] **Step 4: 통과 확인** — 단일·전체 PASS, 시작 경고 `clean`, `init-prog-test`의 Eglot 테스트가 깨지지 않음.
+- [x] **Step 5: 문서** — usage.md 10절에 citre(tags 만들기 `M-x citre-update-this-tags-file`, `M-.`/`M-?`가 Eglot 다음 citre로 이어지는 동작), README 기능 표·디렉터리 구조·진행 상황(citre 완료), update.md 2절(citre).
+- [x] **Step 6: 커밋** — `Fall back from Eglot to citre tags for C/C++ xref`.
 
 ### Task 5: 코딩 에이전트 (`init-agent`)
 

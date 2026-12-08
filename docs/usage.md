@@ -35,7 +35,7 @@
 | uv | `scoop install uv` 후 `uv tool install ty ruff Blinter` | Python 언어 서버(ty)·포맷(ruff), Batch 린트(Blinter) |
 | Node.js | `scoop install nodejs` 후 `npm install -g typescript bash-language-server typescript-language-server` | TypeScript, Bash 언어 서버 |
 | ShellCheck, shfmt | `scoop install shellcheck shfmt` | Bash 진단·포맷 |
-| universal-ctags | `scoop install universal-ctags` | 태그 기반 탐색 |
+| universal-ctags | `scoop install universal-ctags` | C/C++ tags 탐색(citre, `ctags`·`readtags`) |
 | PowerShell 7 | `scoop install pwsh` | PowerShell 언어 서버, `M-x init-shell-pwsh` |
 | Monoplex KR Nerd Font | 글꼴 파일 설치 | 기본 글꼴(없으면 Emacs 기본 글꼴 유지) |
 
@@ -320,6 +320,18 @@ Jira 설정 점검(Config Check): URL=OK (jira.example.com) | jira=OK | org-jira
 
 저장할 때 자동 포맷은 하지 않습니다.
 
+### 정의·참조 찾기: Eglot 다음 citre (C/C++)
+
+C/C++ 버퍼(`c-ts-mode`, `c++-ts-mode`, `c-mode`, `c++-mode`)에서 정의 찾기 `M-.`와 참조 찾기 `M-?`(xref 기본 키)는 먼저 Eglot(clangd)에 묻고, 결과가 없으면 자동으로 citre(universal-ctags의 tags 파일)에서 이어 찾습니다. clangd가 빌드 설정이 없어 다른 파일의 정의를 모르는 대형 C 코드에서 쓸모가 있습니다.
+
+- Eglot이 결과를 찾으면 그 결과만 씁니다. Eglot이 꺼져 있거나 clangd가 없으면 citre로만 찾습니다.
+- tags 파일이 없으면 citre 쪽은 조용히 빈 결과가 됩니다(오류 없음). tags 파일은 자동으로 만들지 않습니다.
+- tags 파일 만들기: C 파일을 열고 `M-x citre-update-this-tags-file`. tags 파일이 없으면 만들지 묻고, 위치(프로젝트 폴더 또는 `~/.cache/tags/`)와 ctags 옵션을 차례로 묻습니다. 이미 있으면 같은 명령으로 다시 만듭니다. 셸에서 프로젝트 맨 위 폴더에서 `ctags -R`을 실행해 `tags` 파일을 만들어도 됩니다.
+- citre는 프로젝트 폴더에서 위로 올라가며 `.tags` 또는 `tags` 파일을 찾습니다. 이 설정 저장소의 `.gitignore`는 두 이름을 무시합니다. 다른 저장소에서 쓰면 그 저장소의 `.gitignore`에도 `tags`, `.tags`를 넣으세요.
+- `C-u M-.`로 이름을 직접 입력할 때 후보 목록은 Eglot이 켜져 있으면 Eglot에서, 아니면 tags 파일에서 가져옵니다. 직접 입력한 이름도 Eglot에서 못 찾으면 tags 파일에서 찾습니다.
+- 한계: ctags tags 파일에는 참조 정보가 없어서 `M-?`의 citre 쪽 결과는 GNU Global(`gtags`)이 있을 때만 나옵니다(이 설정은 GNU Global을 설치하지 않음). 그래서 Eglot이 참조를 못 찾으면 `M-?`는 결과가 없습니다.
+- 미검증: `M-x citre-update-this-tags-file`의 대화형 만들기 과정은 GUI에서 직접 확인하지 않았습니다(`ctags -R`로 만든 tags 파일로 `M-.`가 Eglot 다음 citre로 이어지는 것은 테스트로 확인).
+
 ### 디버거 (dape)
 
 `M-x dape`를 실행하고 구성을 고릅니다.
@@ -483,6 +495,7 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 | `.el`을 고쳤는데 반영이 안 됨 | 시작할 때 자동으로 다시 컴파일됨. 지금 바로 하려면 `C-u M-x prepare-user-lisp` |
 | 패키지를 지웠거나 옮긴 뒤 이상함 | `M-x package-quickstart-refresh` 후 다시 시작 |
 | 언어 서버가 안 붙음 | 에코 영역 안내 확인, `M-x init-env-check`, `M-x eglot-reconnect` |
+| C 파일에서 `M-.`가 "No definitions found" | clangd도 tags 파일도 못 찾은 것. `M-x citre-update-this-tags-file`로 tags 파일을 만들거나 다시 만들기(10절) |
 | C 파일에 `'stdio.h' file not found` | `gcc`가 PATH에 있는지 확인. 프로젝트 빌드 설정은 `compile_commands.json`이나 `.clangd`로 지정 |
 | Python에서 새로 설치한 패키지를 못 찾음 | `M-x eglot-reconnect` (프로젝트 밖 폴더는 감시하지 않음, 10절) |
 | `C-x p g`가 "'xargs'은(는) ... 아닙니다" 오류 | Git for Windows가 설치되어 있는지(`git --exec-path`) 확인. 원격(TRAMP) 폴더 검색에는 아직 대응하지 않음 |
@@ -502,6 +515,7 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 | `C-c j` | Jira 메뉴 (대시보드 `a`, 작업 로그 `t` 포함) | 4, 12 |
 | `C-c l l/s/r/m` | LLM 대화/보내기/다시 쓰기/메뉴 | 13 |
 | `C-c c a/r/f` | 코드 액션/이름 바꾸기/포맷 | 10 |
+| `M-.`, `M-?` | 정의/참조 찾기 (C/C++는 Eglot에서 못 찾으면 citre tags로 이어 찾음) | 10 |
 | `C-x g` | Magit | 9 |
 | `C-x b`, `M-y`, `M-s r/l/d/g`, `M-g i/o/e/f` | consult 검색·이동 | 8 |
 | `C-.`, `C-h B` | embark 동작 메뉴, 키 목록 | 8 |

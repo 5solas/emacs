@@ -25,7 +25,9 @@
     "dape-breakpoints" "debug-adapters/x"
     "elpa/x" "transient/history.el" "url/cookies" "recentf" "places"
     "eln-cache/x" "auto-save-list/x" "user-lisp/.user-lisp-autoloads.el"
-    "user-lisp/init-env.elc")
+    "user-lisp/init-env.elc"
+    ;; citre(ctags)가 프로젝트 루트에 만드는 기본 tags 파일.
+    "tags" ".tags" "src/tags")
   "Git이 무시해야 하는, 실행 중 생기는 파일 경로(설정 폴더 기준).")
 
 (ert-deftest gitignore-test-runtime-files-are-ignored ()
@@ -45,7 +47,7 @@
   (skip-unless (and (executable-find "git")
                     (file-exists-p (expand-file-name ".git" gitignore-test--root))))
   (let ((default-directory gitignore-test--root))
-    (dolist (path '("init.el" "early-init.el" "user-lisp/init-prog.el"
+    (dolist (path '("init.el" "early-init.el" "user-lisp/init-prog.el" "user-lisp/init-tags.el"
                     "test/run-tests.el" "docs/usage.md" "README.md"))
       (should-not (eq 0 (call-process "git" nil nil nil
                                       "check-ignore" "-q" "--no-index" path))))))

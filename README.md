@@ -31,6 +31,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 | 최근 파일 시작 화면 | 인자 없이 시작하면 최근 파일 20개 화면(숫자 키로 열기), `C-x C-r` 전체 검색, `C-c r` 다시 열기 | `user-lisp/init-recent.el` |
 | Git | Magit (`C-x g`), scoop shim 대신 실제 git.exe 사용 | `user-lisp/init-git.el` |
 | 코딩 | tree-sitter 모드, Eglot(ty, rust-analyzer, clangd, TypeScript 7), ruff 포맷, dape 디버거(lldb-dap, debugpy) | `user-lisp/init-prog.el` |
+| C/C++ tags 탐색 | `M-.`/`M-?`가 Eglot(clangd)에서 못 찾으면 citre(universal-ctags tags 파일)로 이어 찾음 | `user-lisp/init-tags.el` |
 | 셸 스크립트 | Bash(bash-language-server, ShellCheck, shfmt), PowerShell(PowerShell Editor Services), Batch(Blinter 검사, 실행) | `user-lisp/init-shell.el` |
 | Org | GNU ELPA의 Org 9.8.13 이상, org-ql·org-super-agenda Jira 대시보드, 시간 기록을 Jira 작업 로그로 전송 | `user-lisp/init-org.el` |
 | LLM | gptel로 사내 OpenAI 호환 게이트웨이 사용 (`C-c l`). 키는 authinfo에서만 읽음 | `user-lisp/init-llm.el` |
@@ -55,6 +56,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 │   ├── init-recent.el     ; 최근 파일 시작 화면
 │   ├── init-git.el        ; Magit
 │   ├── init-prog.el       ; C/C++/Rust/Python/TypeScript
+│   ├── init-tags.el       ; C/C++ 정의 찾기 Eglot → citre
 │   ├── init-shell.el      ; Bash/PowerShell/Batch
 │   ├── init-org.el        ; Org 최신화, Jira 대시보드, 작업 로그
 │   ├── init-llm.el        ; gptel + 사내 게이트웨이
@@ -68,7 +70,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 Git이 추적하지 않는 것:
 - 설치물: `elpa/`(패키지), `tree-sitter/`(문법), `.cache/`(PowerShell 언어 서버), `package-quickstart.el`, `*.elc`, `user-lisp/.user-lisp-autoloads.el`
 - 개인 설정·비밀값: `custom.el`, `.authinfo*`, `request/`(Jira 세션 쿠키), `server/`(emacsclient 인증 키)
-- 실행 중 생기는 파일: `org-jira/`(동기화된 이슈), `org-clock-save.el`, `org-persist/`, `projects.eld`, `transient/`, `url/` 등
+- 실행 중 생기는 파일: `org-jira/`(동기화된 이슈), `org-clock-save.el`, `org-persist/`, `projects.eld`, `transient/`, `url/`, citre tags 파일(`tags`, `.tags`) 등
 
 `test/gitignore-test.el`이 이 목록을 확인합니다.
 
@@ -96,6 +98,6 @@ emacs -Q --batch -l test/run-tests.el
 | 0. 기반 | 완료 | early-init, `user-lisp/` 구조, 환경 점검, 한글 인코딩 자동 판별, 테스트 실행기 |
 | 1. 편집 코어 | 완료 | corfu/cape/orderless 자동완성, vertico/consult/embark 검색, Eglot + tree-sitter(C/Rust/Python/TypeScript), Org 9.8.13, Magit |
 | 2. 개발 확장 | 완료 | Bash/PowerShell/Batch, dape 디버거, gptel(사내 게이트웨이), 3벌식 390 입력, 기본 글꼴 |
-| 3. 고급 | 일부 완료 | 완료: org-ql 기반 Jira 대시보드, 작업 시간 기록 전송. 남음: 코딩 에이전트(agent-shell), 대형 C 코드용 citre |
+| 3. 고급 | 일부 완료 | 완료: org-ql 기반 Jira 대시보드, 작업 시간 기록 전송, 대형 C 코드용 citre(Eglot 다음으로 tags 탐색). 남음: 코딩 에이전트(agent-shell) |
 
-설계와 구현 기록은 [docs/superpowers/](docs/superpowers/)에 있습니다. 실제 사내 서버로는 아직 확인하지 못한 동작이 두 가지 있습니다: Jira 작업 로그 전송(`C-c j t`)과 LLM 게이트웨이 호출(가짜 로컬 서버로만 검증).
+설계와 구현 기록은 [docs/superpowers/](docs/superpowers/)에 있습니다. 실제 사내 서버로는 아직 확인하지 못한 동작이 두 가지 있습니다: Jira 작업 로그 전송(`C-c j t`)과 LLM 게이트웨이 호출(가짜 로컬 서버로만 검증). 또 citre의 대화형 tags 파일 만들기(`M-x citre-update-this-tags-file`)는 GUI에서 직접 확인하지 않았습니다(`ctags -R`로 만든 tags 파일로의 이어 찾기는 테스트로 확인).

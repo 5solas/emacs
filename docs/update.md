@@ -46,6 +46,8 @@ Emacs 안에서:
 
 **Emacs에 내장된 패키지의 새 버전 (Eglot, Org).** 내장 패키지는 `package-upgrade-all`의 대상이 아닙니다. 이 설정은 시작할 때 Eglot 1.26 이상(`init-prog`)과 Org 9.8.13 이상(`init-org`)이 설치되어 있는지 확인하고, 없을 때만 GNU ELPA에서 서명을 확인해 설치합니다. 이미 설치되어 있으면 네트워크에 접속하지 않습니다. 그보다 새 버전으로 올리려면 `M-x package-upgrade RET eglot`(또는 `org`) 후 다시 시작합니다. Eglot 업그레이드에 실패하면 `elpa/init-prog-eglot-upgrade-failed` 파일이 생기고 이후로는 시도하지 않으므로, 원인을 해결한 뒤 `M-x init-prog-ensure-eglot-version`으로 다시 시도합니다.
 
+**citre.** C/C++에서 `M-.`가 Eglot 다음으로 tags 파일을 찾을 때 쓰는 패키지로, MELPA에서 `init-tags`가 처음 시작할 때 설치합니다. `package-upgrade-all`로 업데이트하고, 문제가 있으면 `elpa/citre-*`를 지우고 다시 시작합니다. citre가 부르는 `ctags`·`readtags`(universal-ctags)는 `scoop update universal-ctags`(4절의 `scoop update *`)로 올립니다. 만들어 둔 tags 파일은 자동으로 갱신되지 않으므로 코드가 많이 바뀌면 `M-x citre-update-this-tags-file`로 다시 만듭니다.
+
 **vundo.** `C-c u`로 쓰는 실행 취소 트리 패키지로, GNU ELPA에서 `init-editing`이 처음 시작할 때 설치합니다. 다른 패키지와 같이 `package-upgrade-all`로 업데이트하고, 문제가 있으면 `elpa/vundo-*`를 지우고 다시 시작합니다.
 
 **서명 확인.** GNU ELPA 패키지는 gpg로 서명을 확인한 뒤 설치합니다. Git for Windows에 들어 있는 gpg(MSYS 빌드)는 `D:/...` 같은 Windows 경로를 이해하지 못하는데, `user-lisp/init-package.el`이 자동으로 `/d/...` 형식으로 바꿔 줍니다. 서명 키는 `elpa/gnupg/`에 있습니다.
