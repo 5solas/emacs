@@ -4,7 +4,7 @@
 ;; 오류가 나도 나머지 모듈과 Jira 설정은 계속 로드되도록, 오류를 경고로 바꿔 보고함.
 
 (defconst init-feature-modules
-  '(init-font init-input init-completion init-git init-prog init-shell init-org init-llm)
+  '(init-font init-input init-editing init-completion init-git init-prog init-shell init-org init-llm)
   "init.el이 순서대로 로드하는 기능 모듈 목록.")
 
 (defun init-modules-load (modules)

@@ -26,6 +26,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 | 환경 점검 | native-comp, 동적 모듈, tree-sitter, SQLite, 필요한 외부 도구 확인 (`M-x init-env-check`) | `user-lisp/init-env.el` |
 | 기본 글꼴 | 영문·한글·고정폭을 Monoplex KR Nerd Font로 통일 (없으면 그대로) | `user-lisp/init-font.el` |
 | 한글 입력 | Emacs 내장 3벌식 390 입력기. `C-\`, `S-SPC`, 한/영 키로 전환, 한자 키로 한자 변환 | `user-lisp/init-input.el` |
+| 편집 키 | 한 손 붙여넣기 `M-z`(`M-Z`는 zap), 실행 취소 `C-z`·다시 실행 `C-S-z`, 실행 취소 트리 vundo `C-c u` | `user-lisp/init-editing.el` |
 | 검색·탐색·자동완성 | vertico, orderless, marginalia, consult, embark, corfu, cape. ripgrep/fd/xref 한글 검색 | `user-lisp/init-completion.el` |
 | Git | Magit (`C-x g`), scoop shim 대신 실제 git.exe 사용 | `user-lisp/init-git.el` |
 | 코딩 | tree-sitter 모드, Eglot(ty, rust-analyzer, clangd, TypeScript 7), ruff 포맷, dape 디버거(lldb-dap, debugpy) | `user-lisp/init-prog.el` |
@@ -48,6 +49,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 │   ├── init-modules.el    ; 기능 모듈 목록과 로더
 │   ├── init-font.el       ; 기본 글꼴
 │   ├── init-input.el      ; 3벌식 390 입력
+│   ├── init-editing.el    ; 한 손 붙여넣기·실행 취소 키
 │   ├── init-completion.el ; 검색·탐색·자동완성
 │   ├── init-git.el        ; Magit
 │   ├── init-prog.el       ; C/C++/Rust/Python/TypeScript

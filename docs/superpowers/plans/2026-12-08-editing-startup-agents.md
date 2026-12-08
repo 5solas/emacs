@@ -44,17 +44,17 @@
 **Interfaces:**
 - Produces: 전역 키 `M-z`→`yank`, `M-Z`→`zap-to-char`, `C-z`→`undo`, `C-S-z`→`undo-redo`, `C-c u`→`vundo`(지금 비어 있는 키). `C-x u`는 `undo` 그대로.
 
-- [ ] **Step 1: 브랜치 생성** — `git switch -c hgjo/w17-editing-startup-agents` (main 최신 커밋에서).
-- [ ] **Step 2: 실패하는 테스트 작성** (`test/init-editing-test.el`)
+- [x] **Step 1: 브랜치 생성** — `git switch -c hgjo/w17-editing-startup-agents` (main 최신 커밋에서).
+- [x] **Step 2: 실패하는 테스트 작성** (`test/init-editing-test.el`)
   - `init-editing-test-keys`: `(keymap-global-lookup "M-z")`가 `yank`, `"M-Z"`가 `zap-to-char`, `"C-z"`가 `undo`, `"C-S-z"`가 `undo-redo`, `"C-c u"`가 `vundo`, `"C-y"`가 `yank`, `"M-w"`가 `kill-ring-save`, `"C-/"`가 `undo`, `"C-x u"`가 `undo`.
   - `init-editing-test-m-z-then-m-y`: 임시 버퍼에서 `kill-new "first"`, `kill-new "second"` 후 `execute-kbd-macro (kbd "M-z")` → 버퍼가 `"second"`, 이어서 `(kbd "M-y")` → 버퍼가 `"first"`. (`interprogram-paste-function`은 nil로 let 바인딩)
   - `init-editing-test-undo-redo`: 버퍼에 `"a"` 삽입·`undo-boundary`·`"b"` 삽입 후 `C-z` 매크로 → `"a"`, `C-g` 없이 `C-S-z` → `"ab"`. (`buffer-undo-list` 활성화, `transient-mark-mode` 무관)
   - `init-editing-test-korean-input-method`: `(activate-input-method "korean-hangul390")` 상태에서 `M-z`가 여전히 붙여넣기(첫 테스트와 같은 확인).
-- [ ] **Step 3: 실행해 실패 확인** — `emacs -Q --batch -l test/init-editing-test.el -f ert-run-tests-batch-and-exit` → 키 조회가 nil이어서 FAIL.
-- [ ] **Step 4: 구현** — `keymap-global-set`으로 위 키 지정. vundo는 `(eval '(use-package vundo :ensure t :commands vundo :bind ("C-c u" . vundo)) t)`. 모듈 주석에 `C-Insert`/`S-Insert`/`S-Delete` 기본 키 언급. `init-feature-modules`에 `init-editing` 추가(Global Constraints 순서).
-- [ ] **Step 5: 통과 확인** — 같은 명령 PASS, 전체 테스트 PASS, 시작 경고 `clean`.
-- [ ] **Step 6: 문서** — usage.md에 편집 키 절(새 절, 목차 연결: `M-z`, `M-Z`, `C-z`, `C-S-z`, `C-c u`, 기본 `C-Insert`/`S-Insert`/`S-Delete`)과 단축키 요약, README 기능 표·디렉터리 구조, update.md 2절(vundo).
-- [ ] **Step 7: 커밋** — 위 파일과 문서 → `Add one-hand paste and undo/redo keys with vundo`.
+- [x] **Step 3: 실행해 실패 확인** — `emacs -Q --batch -l test/init-editing-test.el -f ert-run-tests-batch-and-exit` → 키 조회가 nil이어서 FAIL.
+- [x] **Step 4: 구현** — `keymap-global-set`으로 위 키 지정. vundo는 `(eval '(use-package vundo :ensure t :commands vundo :bind ("C-c u" . vundo)) t)`. 모듈 주석에 `C-Insert`/`S-Insert`/`S-Delete` 기본 키 언급. `init-feature-modules`에 `init-editing` 추가(Global Constraints 순서).
+- [x] **Step 5: 통과 확인** — 같은 명령 PASS, 전체 테스트 PASS, 시작 경고 `clean`.
+- [x] **Step 6: 문서** — usage.md에 편집 키 절(새 절, 목차 연결: `M-z`, `M-Z`, `C-z`, `C-S-z`, `C-c u`, 기본 `C-Insert`/`S-Insert`/`S-Delete`)과 단축키 요약, README 기능 표·디렉터리 구조, update.md 2절(vundo).
+- [x] **Step 7: 커밋** — 위 파일과 문서 → `Add one-hand paste and undo/redo keys with vundo`.
 
 ### Task 2: 최근 파일 시작 화면 (`init-recent`)
 
