@@ -293,4 +293,81 @@
         (delete-process daemon-process))
       (delete-directory server-directory t))))
 
+;; 글꼴 프리셋: 영문·한글을 한 글꼴로 맞추는 코딩 글꼴 중에서 고름.
+
+(ert-deftest init-font-test-presets-default ()
+  (should (equal (default-value 'init-font-presets)
+                 '("Monoplex KR Nerd Font" "Jetendard" "Yeomil Mono" "Source Han Mono K")))
+  (should (equal (eval (car (get 'init-font-presets 'standard-value)) t)
+                 '("Monoplex KR Nerd Font" "Jetendard" "Yeomil Mono" "Source Han Mono K")))
+  (should (equal (default-value 'init-font-family) "Monoplex KR Nerd Font")))
+
+(ert-deftest init-font-test-available-filters ()
+  (cl-letf (((symbol-function 'find-font)
+             (lambda (spec &optional _frame)
+               (and (equal (font-get spec :family) 'Jetendard) 'found))))
+    (should (equal (init-font-available-presets) '("Jetendard")))))
+
+(ert-deftest init-font-test-select-applies-and-saves ()
+  (let ((init-font-family "Monoplex KR Nerd Font")
+        (saved nil))
+    (cl-letf (((symbol-function 'init-font-apply) (lambda (&rest _) t))
+              ((symbol-function 'customize-save-variable)
+               (lambda (&rest arguments) (push arguments saved))))
+      (init-font-select "Yeomil Mono")
+      (should (equal init-font-family "Yeomil Mono"))
+      (should (equal saved '((init-font-family "Yeomil Mono")))))))
+
+(ert-deftest init-font-test-select-failure-not-saved ()
+  (let ((init-font-family "Monoplex KR Nerd Font")
+        (saved nil))
+    (cl-letf (((symbol-function 'init-font-apply) (lambda (&rest _) nil))
+              ((symbol-function 'customize-save-variable)
+               (lambda (&rest arguments) (push arguments saved))))
+      (should-error (init-font-select "Yeomil Mono") :type 'user-error)
+      (should-not saved)
+      (should (equal init-font-family "Monoplex KR Nerd Font")))))
+
+(ert-deftest init-font-test-select-no-presets-installed ()
+  (skip-unless (not (display-graphic-p)))
+  (let ((saved nil))
+    (cl-letf (((symbol-function 'customize-save-variable)
+               (lambda (&rest arguments) (push arguments saved))))
+      (should-error (call-interactively #'init-font-select) :type 'user-error)
+      (should-not saved))))
+
+(ert-deftest init-font-test-presets-real-gui ()
+  ;; 설치된 각 프리셋으로 적용하면 영문과 한글을 모두 그 글꼴로 그려야 함.
+  :tags '(:gui)
+  (skip-unless (equal (getenv "EMACS_TEST_GUI") "1"))
+  (skip-unless (eq system-type 'windows-nt))
+  (let ((result
+         (init-font-test--run-gui
+          (list "-Q" "-L" (expand-file-name "user-lisp" test-helper-project-root)
+                "--eval" "(setq load-prefer-newer t)"
+                "-l" "init-font")
+          `(let ((hangul-family ,init-font-test--hangul-family-form)
+                 (rows nil))
+             (dolist (family (init-font-available-presets))
+               (let ((init-font-family family))
+                 (init-font-apply)
+                 (push (list family
+                             (face-attribute 'default :family)
+                             (funcall hangul-family 'default)
+                             (format "%s" (font-get (font-at 0 nil "a") :family)))
+                       rows)))
+             (list :presets (init-font-available-presets)
+                   :rows (nreverse rows))))))
+    (should-not (eq (car-safe result) 'error))
+    (skip-unless (plist-get result :presets))
+    (dolist (row (plist-get result :rows))
+      (let ((family (car row)))
+        (should (equal (nth 1 row) family))
+        ;; Windows는 Source Han Mono K를 지역화한 이름("@본모노")으로 알려
+        ;; 주므로(face의 family는 그대로임) 실제로 그리는 글꼴은 이름을 느슨하게 비교함.
+        (dolist (drawn (nthcdr 2 row))
+          (should (if (equal family "Source Han Mono K")
+                      (string-match-p "\\`@?\\(Source Han Mono K\\|본모노\\)\\'" drawn)
+                    (equal drawn family))))))))
+
 (provide 'init-font-test)

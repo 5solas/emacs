@@ -24,7 +24,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 | 모듈 로더 | 기능 모듈을 차례로 로드. 하나가 실패해도 경고만 남기고 나머지는 계속 | `user-lisp/init-modules.el` |
 | 한글 인코딩 자동 판별 | UTF-8로 읽을 수 있으면 UTF-8, 아니면 cp949. 파일과 외부 프로그램 출력 모두 적용 | `user-lisp/init-coding.el` |
 | 환경 점검 | native-comp, 동적 모듈, tree-sitter, SQLite, 필요한 외부 도구 확인 (`M-x init-env-check`) | `user-lisp/init-env.el` |
-| 기본 글꼴 | 영문·한글·고정폭을 Monoplex KR Nerd Font로 통일 (없으면 그대로) | `user-lisp/init-font.el` |
+| 기본 글꼴 | 영문·한글·고정폭을 Monoplex KR Nerd Font로 통일 (없으면 그대로). `M-x init-font-select`로 Jetendard, Yeomil Mono, Source Han Mono K 중 선택·저장 | `user-lisp/init-font.el` |
 | 한글 입력 | Emacs 내장 3벌식 390 입력기. `C-\`, `S-SPC`, 한/영 키로 전환, 한자 키로 한자 변환 | `user-lisp/init-input.el` |
 | 편집 키 | 한 손 붙여넣기 `M-z`(`M-Z`는 zap), 실행 취소 `C-z`·다시 실행 `C-S-z`, 실행 취소 트리 vundo `C-c u` | `user-lisp/init-editing.el` |
 | 검색·탐색·자동완성 | vertico, orderless, marginalia, consult, embark, corfu, cape. ripgrep/fd/xref 한글 검색 | `user-lisp/init-completion.el` |

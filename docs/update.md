@@ -85,6 +85,7 @@ uv tool upgrade --all                # ty, ruff, Blinter
 npm update -g                        # typescript(tsc), typescript-language-server, bash-language-server, claude-agent-acp, qwen-code, gemini-cli
 ```
 
+- 글꼴 프리셋(`M-x init-font-select`): Source Han Mono K는 `scoop install nerd-fonts/Source-Han-Mono-K`로 설치하고 `scoop update *`로 올립니다. Yeomil Mono는 scoop 매니페스트가 없어 수동으로 관리합니다. GitHub `taevel02/yeomil-mono` 릴리스의 `YeomilMono-TTF.zip`을 받아 LICENSE(OFL)와 글꼴 이름("Yeomil Mono")을 확인한 뒤 TTF 파일만 `%LOCALAPPDATA%\Microsoft\Windows\Fonts`에 복사하고, `HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts`에 `Yeomil Mono Regular (TrueType)` 같은 이름으로 파일 경로를 등록합니다(저장소의 스크립트는 실행하지 않음). 새 릴리스가 나오면 같은 파일을 덮어쓰고 Emacs를 다시 시작합니다.
 - 코딩 에이전트(`C-c a`): `npm install -g @agentclientprotocol/claude-agent-acp @qwen-code/qwen-code @google/gemini-cli`로 설치하고 `npm update -g`로 올립니다. 업데이트 뒤 `qwen --help`, `gemini --help`에서 ACP 옵션 이름을 확인합니다. 이 설정은 Qwen Code를 `qwen --acp`로(`init-agent--qwen-acp-command`), Gemini CLI를 agent-shell 기본값 `gemini --experimental-acp`로 실행합니다. 옵션 이름이 바뀌면 이 값들을 고칩니다.
 
 - TypeScript: 전역 `tsc`가 7 이상이면 `tsc --lsp`를 언어 서버로 씁니다. 프로젝트의 `node_modules`에 TypeScript 5·6이 있으면 그 프로젝트에서는 `typescript-language-server`를 씁니다.

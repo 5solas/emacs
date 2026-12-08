@@ -40,6 +40,7 @@
 | universal-ctags | `scoop install universal-ctags` | C/C++ tags 탐색(citre, `ctags`·`readtags`) |
 | PowerShell 7 | `scoop install pwsh` | PowerShell 언어 서버, `M-x init-shell-pwsh` |
 | Monoplex KR Nerd Font | 글꼴 파일 설치 | 기본 글꼴(없으면 Emacs 기본 글꼴 유지) |
+| Jetendard, Yeomil Mono, Source Han Mono K | 7절 | `M-x init-font-select`로 고를 수 있는 글꼴 프리셋(선택) |
 
 빠진 도구는 `M-x init-env-check`로 확인합니다(14절). 도구가 없어도 Emacs는 정상으로 시작하고, 그 도구를 쓰는 기능만 안내 메시지를 냅니다.
 
@@ -226,6 +227,21 @@ Jira 설정 점검(Config Check): URL=OK (jira.example.com) | jira=OK | org-jira
   ```
   실행 중에 바꿨다면 `M-x init-font-apply`로 다시 적용합니다.
 - 지금 글꼴 확인: 글자 위에서 `C-u C-x =`.
+
+### 글꼴 프리셋
+
+영문과 한글을 한 글꼴 안에서 맞춘 코딩 글꼴만 프리셋(`init-font-presets`)으로 둡니다. 영문·한글 글꼴을 따로 고르는 조합은 한글 2칸 정렬이 깨질 수 있어 지원하지 않습니다.
+
+| 글꼴 | 설치 | 한자 |
+|---|---|---|
+| Monoplex KR Nerd Font (기본값) | 글꼴 파일 설치 | Windows 대체 글꼴 |
+| Jetendard | 글꼴 파일 설치 | Windows 대체 글꼴 |
+| Yeomil Mono (OFL-1.1) | GitHub `taevel02/yeomil-mono` 릴리스의 TTF를 설치(`docs/update.md` 4절) | Windows 대체 글꼴 |
+| Source Han Mono K (OFL-1.1) | `scoop install nerd-fonts/Source-Han-Mono-K` | 포함 |
+
+- `M-x init-font-select`: 설치된 프리셋만 후보로 보여 주고, 고르면 바로 적용(default, `fixed-pitch`, 한글 fontset)한 뒤 `init-font-family`를 `custom.el`에 저장해 다음 시작에도 유지합니다. 전용 키는 없습니다.
+- 그래픽 프레임이 아니거나 설치된 프리셋이 없으면 이유를 알리고, 적용에 실패하면 저장하지 않습니다.
+- 확인: 설치된 네 글꼴을 실제 GUI에서 적용해 영문·한글이 그 글꼴로 그려지는 것을 테스트로 확인했습니다(`EMACS_TEST_GUI=1`). 보기 좋은지, 굵기·자간 같은 모양은 직접 보고 고르세요(미검증). Source Han Mono K는 Windows가 지역화한 이름("본모노")으로 글꼴 정보를 알려 주며, 실제 화면에서의 모양은 확인하지 못했습니다(미검증).
 
 ## 8. 검색·탐색·자동완성
 
