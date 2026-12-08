@@ -72,7 +72,7 @@ emacsclientw --server-file=D:/work/emacs/main/server/server -c
 2. `user-lisp/`: Emacs 31이 모듈을 byte-compile하고 `.user-lisp-autoloads.el` 생성
 3. `init.el`: 인코딩 정책 → 패키지 초기화 → Org 9.8.13 설치 → Jira 패키지 → 기능 모듈 8개 순으로 로드
 
-`elpa/`가 비어 있으면 첫 시작에 GNU ELPA와 MELPA에서 패키지 약 40개를 내려받습니다. 이 PC 기준으로 **약 4~5분** 걸리고 인터넷이 필요합니다. 그 뒤에는 1초 안에 시작합니다(측정: 약 0.85초). GNU ELPA 패키지는 서명을 확인한 뒤 설치합니다(`elpa/<패키지>.signed` 파일이 생김). Git for Windows의 gpg로도 서명 확인이 되도록 `user-lisp/init-package.el`이 경로를 맞춰 줍니다.
+`elpa/`가 비어 있으면 첫 시작에 GNU ELPA와 MELPA에서 패키지 약 40개를 내려받습니다. 이 PC 기준으로 **약 4~5분** 걸리고 인터넷이 필요합니다. 그 뒤에는 1초 안에 시작합니다(측정: batch 약 0.7초, GUI 약 1.0초). GNU ELPA 패키지는 서명을 확인한 뒤 설치합니다(`elpa/<패키지>.signed` 파일이 생김). Git for Windows의 gpg로도 서명 확인이 되도록 `user-lisp/init-package.el`이 경로를 맞춰 줍니다.
 
 ## 2. 처음 한 번 할 일
 
@@ -459,6 +459,7 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 | `init-modules-test.el` | 모듈이 없거나 오류가 나도 나머지가 로드되는지 |
 | `init-package-test.el` | MSYS gpg로 Windows 경로의 keyring에서 서명 확인 |
 | `init-quickstart-test.el` | 시작 중 설치 시 quickstart 갱신 지연과 복구 |
+| `startup-test.el` | 시작 직후 transient·dired가 로드되지 않았는지, browse-url 미리 지정 값, `C-c j` 메뉴 |
 | `init-completion-test.el` | 완성 스타일, 키, ripgrep·fd·xref의 한글 검색 |
 | `init-recent-test.el` | 최근 파일 목록·화면 키·한글 경로, 시작 조건(GUI는 `EMACS_TEST_GUI=1`) |
 | `init-git-test.el` | scoop shim 해석, Magit 연결 |

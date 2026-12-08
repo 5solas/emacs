@@ -19,7 +19,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 
 | 기능 | 설명 | 위치 |
 |---|---|---|
-| 시작 성능 | 시작 중 GC와 파일 핸들러 일시 중지, 패키지 활성화 정보 캐시(quickstart). 시작 약 0.85초 | `early-init.el`, `user-lisp/init-quickstart.el` |
+| 시작 성능 | 시작 중 GC와 파일 핸들러 일시 중지, 패키지 활성화 정보 캐시(quickstart). `browse-url` PATH 검색 생략·Jira 메뉴 지연 로드. 시작 약 0.7초(batch, GUI는 약 1.0초) | `early-init.el`, `user-lisp/init-quickstart.el` |
 | 패키지 서명 확인 | Git for Windows의 gpg로도 GNU ELPA 서명 확인이 되도록 경로 변환 | `user-lisp/init-package.el` |
 | 모듈 로더 | 기능 모듈을 차례로 로드. 하나가 실패해도 경고만 남기고 나머지는 계속 | `user-lisp/init-modules.el` |
 | 한글 인코딩 자동 판별 | UTF-8로 읽을 수 있으면 UTF-8, 아니면 cp949. 파일과 외부 프로그램 출력 모두 적용 | `user-lisp/init-coding.el` |
@@ -34,7 +34,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 | 셸 스크립트 | Bash(bash-language-server, ShellCheck, shfmt), PowerShell(PowerShell Editor Services), Batch(Blinter 검사, 실행) | `user-lisp/init-shell.el` |
 | Org | GNU ELPA의 Org 9.8.13 이상, org-ql·org-super-agenda Jira 대시보드, 시간 기록을 Jira 작업 로그로 전송 | `user-lisp/init-org.el` |
 | LLM | gptel로 사내 OpenAI 호환 게이트웨이 사용 (`C-c l`). 키는 authinfo에서만 읽음 | `user-lisp/init-llm.el` |
-| Jira 통합 | `C-c j` 메뉴 하나로 jira.el(이슈 조회)과 org-jira(Org 동기화)를 함께 사용, PAT Bearer 인증 | `user-lisp/emacs-jira-bridge.el` |
+| Jira 통합 | `C-c j` 메뉴 하나로 jira.el(이슈 조회)과 org-jira(Org 동기화)를 함께 사용, PAT Bearer 인증 | `user-lisp/emacs-jira-bridge.el`, `user-lisp/emacs-jira-bridge-menu.el` |
 
 ## 디렉터리 구조
 
@@ -58,7 +58,8 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 │   ├── init-shell.el      ; Bash/PowerShell/Batch
 │   ├── init-org.el        ; Org 최신화, Jira 대시보드, 작업 로그
 │   ├── init-llm.el        ; gptel + 사내 게이트웨이
-│   └── emacs-jira-bridge.el
+│   ├── emacs-jira-bridge.el
+│   └── emacs-jira-bridge-menu.el ; C-c j transient 메뉴 (처음 쓸 때 로드)
 ├── test/                  ; ERT 테스트. run-tests.el이 전부 실행
 ├── docs/                  ; 사용 방법, 업데이트 방법, 설계·구현 계획(superpowers/)
 └── AGENTS.md              ; 작업 규칙 (기능을 바꿀 때마다 사용자 문서 갱신)

@@ -1,11 +1,11 @@
 ;;; -*- lexical-binding: t; coding: utf-8; -*-
 
 (require 'auth-source)
-(require 'browse-url)
-(require 'dired)
 (require 'package)
 (require 'subr-x)
-(require 'transient)
+
+(declare-function dired "dired" (dirname &optional switches))
+(declare-function browse-url "browse-url" (url &rest args))
 
 (defvar jira-base-url)
 (defvar jira-api-version)
@@ -349,23 +349,7 @@ FORCE-PROMPT가 non-nil이면 문맥에 키가 있어도 프롬프트를 표시�
   (let ((working-directory (emacs-jira--ensure-working-directory)))
     (dired working-directory)))
 
-(transient-define-prefix emacs-jira-menu ()
-  "Jira Data Center 통합 제어 메뉴."
-  [["jira.el"
-    ("i" "이슈 목록 열기 (jira-issues)" jira-issues)
-    ("d" "단일 이슈 상세 보기 (jira.el)" emacs-jira-open-in-jira-el)]
-   ["org-jira"
-    ("g" "내 이슈 목록 동기화 (org-jira)" org-jira-get-issues)
-    ("o" "단일 이슈 Org 동기화" emacs-jira-sync-to-org-jira)
-    ("r" "현재 Org 이슈 새로고침" org-jira-refresh-issue)
-    ("R" "현재 버퍼 전체 이슈 새로고침" org-jira-refresh-issues-in-buffer)
-    ("D" "org-jira 디렉터리 열기" emacs-jira-open-org-directory)]
-   ["Utilities / Config"
-    ("w" "웹 브라우저에서 열기" emacs-jira-browse-issue-in-web)
-    ("y" "이슈 키 복사" emacs-jira-copy-issue-key)
-    ("u" "이슈 URL 복사" emacs-jira-copy-issue-url)
-    ("c" "인증 정보 다시 불러오기" emacs-jira-reload-credentials)
-    ("v" "연동 설정 점검" emacs-jira-verify-configuration)]])
+(autoload 'emacs-jira-menu "emacs-jira-bridge-menu" nil t)
 
 (defun emacs-jira-setup-global-keybindings ()
   "전역 키맵에 Jira 통합 메뉴 접두사를 등록한다."

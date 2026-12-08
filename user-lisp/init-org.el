@@ -10,9 +10,11 @@
 ;; 늘리지 않고, 내장 Org가 ELPA Org보다 먼저 로드되어 두 버전이 섞이는 일을 막음.
 
 (require 'package)
-(require 'transient)
 (require 'use-package)
 (require 'emacs-jira-bridge)
+
+(declare-function transient-get-suffix "transient" (prefix loc))
+(declare-function transient-append-suffix "transient" (prefix loc suffix &optional face))
 
 (defvar org-jira-working-dir)
 (defvar org-clock-persist)
@@ -269,6 +271,8 @@ Org가 이미 로드된 세션에서는 두 버전이 섞이지 않도록 설치
        ("a" "Jira 대시보드" init-org-jira-dashboard)
        ("t" "현재 이슈 시간 기록을 Jira 작업 로그로 보내기" init-org-send-worklogs)])))
 
-(init-org--add-jira-menu-suffixes)
+;; 메뉴 정의 파일은 C-c j를 처음 누를 때 로드되므로 그때 항목을 추가함(시작 때 transient 로드 방지).
+(with-eval-after-load 'emacs-jira-bridge-menu
+  (init-org--add-jira-menu-suffixes))
 
 (provide 'init-org)

@@ -380,6 +380,7 @@ server.serve_forever()
           '(progn
              (test-helper-initialize-packages)
              (require 'init-org)
+             (require 'emacs-jira-bridge-menu)
              ;; 모듈을 다시 로드해도 메뉴 항목이 중복되지 않아야 함.
              (load "init-org" nil t)
              (let ((menu-text (format "%S" (get 'emacs-jira-menu 'transient--layout))))

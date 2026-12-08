@@ -40,3 +40,12 @@
 (when (eq system-type 'windows-nt)
   ;; LSP 요청처럼 큰 데이터를 서브프로세스에 쓸 때 파이프 버퍼가 작으면 지연이 생김.
   (setq w32-pipe-buffer-size (* 128 1024)))
+
+;; Emacs 31.1의 browse-url.el은 로드될 때 exec-path의 모든 디렉터리를 뒤져 브라우저 실행 파일을
+;; 찾는데(`browse-url--find-executable', lynx 검색), `package'가 browse-url을 require하므로
+;; 시작마다 약 0.15초가 듦. 검색 실패 시 기본값과 같은 값을 미리 지정해 이 검색을 건너뜀.
+;; Windows는 `browse-url-default-windows-browser'를 쓰므로 이 값들은 실제로 쓰이지 않음.
+(setq browse-url-firefox-program "firefox"
+      browse-url-chrome-program "chromium"
+      browse-url-chromium-program "chromium"
+      browse-url-text-browser "lynx")
