@@ -35,6 +35,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 | 셸 스크립트 | Bash(bash-language-server, ShellCheck, shfmt), PowerShell(PowerShell Editor Services), Batch(Blinter 검사, 실행) | `user-lisp/init-shell.el` |
 | Org | GNU ELPA의 Org 9.8.13 이상, org-ql·org-super-agenda Jira 대시보드, 시간 기록을 Jira 작업 로그로 전송 | `user-lisp/init-org.el` |
 | LLM | gptel로 사내 OpenAI 호환 게이트웨이 사용 (`C-c l`). 키는 authinfo에서만 읽음 | `user-lisp/init-llm.el` |
+| 코딩 에이전트 | agent-shell로 Claude Code·Gemini CLI(개인 로그인), Qwen Code(사내 게이트웨이) 사용 (`C-c a`). 키는 프로세스 환경 변수로만 전달 | `user-lisp/init-agent.el` |
 | Jira 통합 | `C-c j` 메뉴 하나로 jira.el(이슈 조회)과 org-jira(Org 동기화)를 함께 사용, PAT Bearer 인증 | `user-lisp/emacs-jira-bridge.el`, `user-lisp/emacs-jira-bridge-menu.el` |
 
 ## 디렉터리 구조
@@ -60,6 +61,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 │   ├── init-shell.el      ; Bash/PowerShell/Batch
 │   ├── init-org.el        ; Org 최신화, Jira 대시보드, 작업 로그
 │   ├── init-llm.el        ; gptel + 사내 게이트웨이
+│   ├── init-agent.el      ; 코딩 에이전트(agent-shell) C-c a
 │   ├── emacs-jira-bridge.el
 │   └── emacs-jira-bridge-menu.el ; C-c j transient 메뉴 (처음 쓸 때 로드)
 ├── test/                  ; ERT 테스트. run-tests.el이 전부 실행
@@ -98,6 +100,6 @@ emacs -Q --batch -l test/run-tests.el
 | 0. 기반 | 완료 | early-init, `user-lisp/` 구조, 환경 점검, 한글 인코딩 자동 판별, 테스트 실행기 |
 | 1. 편집 코어 | 완료 | corfu/cape/orderless 자동완성, vertico/consult/embark 검색, Eglot + tree-sitter(C/Rust/Python/TypeScript), Org 9.8.13, Magit |
 | 2. 개발 확장 | 완료 | Bash/PowerShell/Batch, dape 디버거, gptel(사내 게이트웨이), 3벌식 390 입력, 기본 글꼴 |
-| 3. 고급 | 일부 완료 | 완료: org-ql 기반 Jira 대시보드, 작업 시간 기록 전송, 대형 C 코드용 citre(Eglot 다음으로 tags 탐색). 남음: 코딩 에이전트(agent-shell) |
+| 3. 고급 | 완료 | org-ql 기반 Jira 대시보드, 작업 시간 기록 전송, 대형 C 코드용 citre(Eglot 다음으로 tags 탐색), 코딩 에이전트(agent-shell: Claude Code, Gemini CLI, 사내 게이트웨이 Qwen Code) |
 
-설계와 구현 기록은 [docs/superpowers/](docs/superpowers/)에 있습니다. 실제 사내 서버로는 아직 확인하지 못한 동작이 두 가지 있습니다: Jira 작업 로그 전송(`C-c j t`)과 LLM 게이트웨이 호출(가짜 로컬 서버로만 검증). 또 citre의 대화형 tags 파일 만들기(`M-x citre-update-this-tags-file`)는 GUI에서 직접 확인하지 않았습니다(`ctags -R`로 만든 tags 파일로의 이어 찾기는 테스트로 확인).
+설계와 구현 기록은 [docs/superpowers/](docs/superpowers/)에 있습니다. 실제 사내 서버로는 아직 확인하지 못한 동작이 세 가지 있습니다: Jira 작업 로그 전송(`C-c j t`), LLM 게이트웨이 호출(가짜 로컬 서버로만 검증), 게이트웨이를 쓰는 Qwen Code 호출(가짜 주소로 ACP 연결·인증까지만 확인). Claude Code·Gemini CLI 대화(`C-c a`)도 자동 테스트로는 확인하지 않았습니다(개인 계정으로 직접 확인 필요). 또 citre의 대화형 tags 파일 만들기(`M-x citre-update-this-tags-file`)는 GUI에서 직접 확인하지 않았습니다(`ctags -R`로 만든 tags 파일로의 이어 찾기는 테스트로 확인).

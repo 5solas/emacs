@@ -8,6 +8,9 @@
 ;; - 주소가 없으면 백엔드를 만들지 않고, 명령을 쓸 때 설정 방법을 알려 주는 user-error를 냄.
 ;; - 키 항목이 없으면 authinfo에 추가할 줄을 알려 주는 user-error를 냄.
 
+(require 'subr-x)
+
+(declare-function auth-source-pick-first-password "auth-source")
 (declare-function gptel-make-openai "gptel-openai")
 (declare-function gptel-api-key-from-auth-source "gptel-request")
 (declare-function gptel "gptel")
@@ -71,6 +74,25 @@ nil이면 백엔드를 만들지 않는다. API 키는 auth-source의 같은 mac
     (user-error
      (user-error "LLM 게이트웨이 API 키가 없습니다. auth-source(예: .authinfo.gpg)에 \"machine %s login apikey password <키>\" 줄을 추가하세요"
                  host))))
+
+(defun init-llm-gateway-base-url ()
+  "OpenAI 호환 클라이언트가 쓰는 게이트웨이 기본 주소를 반환한다.
+엔드포인트에서 \"/chat/completions\"를 뺀 값. 예: \"https://llm-gw.example.com/v1\".
+호스트가 없으면 nil."
+  (when-let* ((host (init-llm--host)))
+    (concat init-llm-gateway-protocol "://" host
+            (string-remove-suffix "/chat/completions" init-llm-gateway-endpoint))))
+
+(defun init-llm-gateway-api-key ()
+  "auth-source에서 게이트웨이 API 키를 읽어 반환한다.
+호스트가 없거나 키 항목이 없으면 설정 방법을 알려 주는 `user-error'를 낸다."
+  (let ((host (or (init-llm--host)
+                  (user-error "%s" init-llm-missing-host-message))))
+    ;; auth-source는 시작을 늦추지 않도록 키가 필요할 때 로드함.
+    (require 'auth-source)
+    (or (auth-source-pick-first-password :host host :user "apikey")
+        (user-error "LLM 게이트웨이 API 키가 없습니다. auth-source(예: .authinfo.gpg)에 \"machine %s login apikey password <키>\" 줄을 추가하세요"
+                    host))))
 
 (defun init-llm-setup-backend ()
   "사내 게이트웨이 gptel 백엔드를 만들어 기본 백엔드로 두고 반환한다.

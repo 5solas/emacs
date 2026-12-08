@@ -135,6 +135,42 @@
       (auth-source-forget-all-cached)
       (delete-file authinfo-file))))
 
+(ert-deftest init-llm-test-base-url ()
+  ;; 코딩 에이전트(init-agent)가 OPENAI_BASE_URL로 쓰는 게이트웨이 주소.
+  (init-llm-test--require-module)
+  (init-llm-test--with-clean-state
+    (setq init-llm-gateway-host "llm-gw.example.com")
+    (should (equal (init-llm-gateway-base-url) "https://llm-gw.example.com/v1"))
+    (setq init-llm-gateway-endpoint "/api/v1/chat/completions")
+    (should (equal (init-llm-gateway-base-url) "https://llm-gw.example.com/api/v1"))
+    (setq init-llm-gateway-host nil)
+    (should-not (init-llm-gateway-base-url))))
+
+(ert-deftest init-llm-test-gateway-api-key ()
+  (init-llm-test--require-module)
+  (let ((authinfo-file (make-temp-file "init-llm-test-authinfo-")))
+    (unwind-protect
+        (init-llm-test--with-clean-state
+          (with-temp-file authinfo-file
+            (insert "machine llm-gw.example.com login apikey password sk-test\n"))
+          (let ((auth-sources (list authinfo-file))
+                (auth-source-cache-expiry nil))
+            (auth-source-forget-all-cached)
+            (setq init-llm-gateway-host "llm-gw.example.com")
+            (should (equal (init-llm-gateway-api-key) "sk-test"))
+            ;; 항목이 없으면 authinfo에 추가할 줄을 알려 줌.
+            (setq init-llm-gateway-host "other-gw.example.com")
+            (let ((caught (should-error (init-llm-gateway-api-key) :type 'user-error)))
+              (should (string-match-p
+                       (regexp-quote "machine other-gw.example.com login apikey password <키>")
+                       (error-message-string caught))))
+            ;; 주소가 없으면 설정 안내.
+            (setq init-llm-gateway-host nil)
+            (let ((caught (should-error (init-llm-gateway-api-key) :type 'user-error)))
+              (should (equal (error-message-string caught) init-llm-test--guidance)))))
+      (auth-source-forget-all-cached)
+      (delete-file authinfo-file))))
+
 ;; Emacs 31은 init.el보다 먼저(패키지 활성화·MELPA 추가 전) user-lisp/를 byte-compile함.
 ;; 그래서 gptel 설치는 컴파일 시점이 아니라 모듈을 로드할 때 일어나야 함.
 ;; 실제 시작 순서를 별도 Emacs에서 재현하고, 네트워크 대신 로컬 패키지 저장소의

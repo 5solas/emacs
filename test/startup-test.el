@@ -49,6 +49,7 @@
                            :citre (featurep 'citre)
                            :eglot (featurep 'eglot)
                            :xref (featurep 'xref)
+                           :agent-shell (featurep 'agent-shell)
                            :firefox (and (boundp 'browse-url-firefox-program)
                                          browse-url-firefox-program)
                            :chrome (and (boundp 'browse-url-chrome-program)
@@ -57,7 +58,8 @@
                                           browse-url-chromium-program)
                            :text (and (boundp 'browse-url-text-browser)
                                       browse-url-text-browser)
-                           :jira-key (keymap-global-lookup "C-c j"))))
+                           :jira-key (keymap-global-lookup "C-c j")
+                           :agent-key (keymap-global-lookup "C-c a"))))
                 (require 'browse-url)
                 (append state (list :browser-function browse-url-browser-function)))))))
 
@@ -85,7 +87,10 @@
     ;; C/C++ 이어 찾기(init-tags)는 M-.를 처음 쓸 때 xref·citre를 로드함.
     (should-not (plist-get state :citre))
     (should-not (plist-get state :eglot))
-    (should-not (plist-get state :xref))))
+    (should-not (plist-get state :xref))
+    ;; 코딩 에이전트(init-agent)는 C-c a를 처음 쓸 때 agent-shell을 로드함.
+    (should-not (plist-get state :agent-shell))
+    (should (eq 'init-agent-start (plist-get state :agent-key)))))
 
 (ert-deftest startup-test-browse-url-programs ()
   (let ((state (startup-test--state)))

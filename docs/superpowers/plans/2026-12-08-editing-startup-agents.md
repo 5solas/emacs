@@ -158,8 +158,8 @@
   - `init-agent-start-qwen`: `qwen` 확인(안내 `npm install -g @qwen-code/qwen-code`), `let`으로 `agent-shell-qwen-environment`(`agent-shell-make-environment-variables`로 위 값)과 `agent-shell-qwen-authentication`(`(agent-shell-qwen-make-authentication :openai-api-key <키>)`, 함수 값을 받으면 `#'init-llm-gateway-api-key`)을 바인딩하고 `agent-shell-qwen-start`. 전역 변수에 키를 저장하지 않음.
 - Consumes: agent-shell(MELPA, `(eval '(use-package agent-shell :ensure t :defer t) t)`; 시작 함수 안에서 필요한 하위 파일을 `require`).
 
-- [ ] **Step 1: 외부 도구 설치(승인됨)** — `npm install -g @agentclientprotocol/claude-agent-acp @qwen-code/qwen-code` 후 `claude-agent-acp --help`, `qwen --version`이 실행되는지 확인. Qwen Code가 키를 파일에 써야만 동작하면 여기서 멈추고 사용자에게 보고.
-- [ ] **Step 2: 실패하는 테스트 작성**
+- [x] **Step 1: 외부 도구 설치(승인됨)** — `npm install -g @agentclientprotocol/claude-agent-acp @qwen-code/qwen-code` 후 `claude-agent-acp --help`, `qwen --version`이 실행되는지 확인. Qwen Code가 키를 파일에 써야만 동작하면 여기서 멈추고 사용자에게 보고.
+- [x] **Step 2: 실패하는 테스트 작성**
   - `init-llm-test-base-url`: host `"llm-gw.example.com"` → `"https://llm-gw.example.com/v1"`, endpoint `"/api/v1/chat/completions"` → `".../api/v1"`, host nil → nil.
   - `init-llm-test-gateway-api-key`: 임시 authinfo(`machine llm-gw.example.com login apikey password sk-test`)로 `"sk-test"`, 항목 없으면 `user-error`.
   - `init-agent-test-key`: `(keymap-global-lookup "C-c a")` = `init-agent-start`.
@@ -168,12 +168,12 @@
   - `init-agent-test-missing-host`: host nil → `user-error`, 메시지가 `init-llm-missing-host-message`.
   - `init-agent-test-missing-executable`: `executable-find`를 nil로 → `user-error` 메시지에 `npm install -g @qwen-code/qwen-code`.
   - agent-shell이 없으면 시작 함수 테스트는 skip(환경·키 테스트는 agent-shell 없이 동작해야 함).
-- [ ] **Step 3: 실패 확인.**
-- [ ] **Step 4: 구현** — 위 Interfaces. agent-shell 변수·함수는 설치된 소스에서 이름을 확인(조사 시점: `agent-shell-qwen-environment`, `agent-shell-qwen-authentication`, `agent-shell-qwen-make-authentication`, `agent-shell-make-environment-variables`, `agent-shell-qwen-start`, `agent-shell-anthropic-start-claude-code`, `agent-shell-google-start-gemini`).
-- [ ] **Step 5: 통과 확인** — 단일·전체 PASS, 시작 경고 `clean`, 시작 시 `agent-shell`이 로드되지 않음(`startup-test`에 `(featurep 'agent-shell)` nil 확인 추가).
-- [ ] **Step 6: 수동 확인** — GUI에서 `C-c a` → Claude Code, Gemini CLI가 각각 대화 버퍼를 열고 한글 질문에 응답(개인 계정). 가능하면 로컬 가짜 OpenAI 호환 서버(init-llm 테스트의 것)로 Qwen Code 연결 확인, 안 되면 미검증으로 기록.
-- [ ] **Step 7: 문서** — usage.md 새 절 "코딩 에이전트"(`C-c a`, npm 설치, Claude·Gemini 첫 로그인, 회사 게이트웨이는 13절 gptel 설정 공용, 미검증: 실제 게이트웨이의 Qwen 호출)와 목차·단축키 요약, README 기능 표·디렉터리 구조·진행 상황(agent-shell 완료)·미검증 문장, update.md 2절(agent-shell)·4절(npm 전역 도구 업데이트).
-- [ ] **Step 8: 커밋** — `Add agent-shell with Claude Code, Gemini CLI and gateway Qwen Code`.
+- [x] **Step 3: 실패 확인.**
+- [x] **Step 4: 구현** — 위 Interfaces. agent-shell 변수·함수는 설치된 소스에서 이름을 확인(조사 시점: `agent-shell-qwen-environment`, `agent-shell-qwen-authentication`, `agent-shell-qwen-make-authentication`, `agent-shell-make-environment-variables`, `agent-shell-qwen-start`, `agent-shell-anthropic-start-claude-code`, `agent-shell-google-start-gemini`).
+- [x] **Step 5: 통과 확인** — 단일·전체 PASS, 시작 경고 `clean`, 시작 시 `agent-shell`이 로드되지 않음(`startup-test`에 `(featurep 'agent-shell)` nil 확인 추가).
+- [ ] **Step 6: 수동 확인** — GUI에서 `C-c a` → Claude Code, Gemini CLI가 각각 대화 버퍼를 열고 한글 질문에 응답(개인 계정). 가능하면 로컬 가짜 OpenAI 호환 서버(init-llm 테스트의 것)로 Qwen Code 연결 확인, 안 되면 미검증으로 기록. — 진행: Qwen Code는 가짜 주소(`http://127.0.0.1:9`)로 ACP 연결·openai 인증·세션 생성까지 확인(대화는 보내지 않음, `~/.qwen`에 키 없음). Claude Code·Gemini CLI의 GUI 대화 확인은 남음.
+- [x] **Step 7: 문서** — usage.md 새 절 "코딩 에이전트"(`C-c a`, npm 설치, Claude·Gemini 첫 로그인, 회사 게이트웨이는 13절 gptel 설정 공용, 미검증: 실제 게이트웨이의 Qwen 호출)와 목차·단축키 요약, README 기능 표·디렉터리 구조·진행 상황(agent-shell 완료)·미검증 문장, update.md 2절(agent-shell)·4절(npm 전역 도구 업데이트).
+- [x] **Step 8: 커밋** — `Add agent-shell with Claude Code, Gemini CLI and gateway Qwen Code`.
 
 ### Task 6: 측정·문서 대조·통합
 

@@ -50,6 +50,8 @@ Emacs 안에서:
 
 **vundo.** `C-c u`로 쓰는 실행 취소 트리 패키지로, GNU ELPA에서 `init-editing`이 처음 시작할 때 설치합니다. 다른 패키지와 같이 `package-upgrade-all`로 업데이트하고, 문제가 있으면 `elpa/vundo-*`를 지우고 다시 시작합니다.
 
+**agent-shell.** `C-c a` 코딩 에이전트에 쓰는 패키지로, MELPA에서 `init-agent`가 처음 시작할 때 의존 패키지 `acp`, `shell-maker`와 함께 설치합니다. `package-upgrade-all`로 업데이트합니다. agent-shell은 자주 바뀌므로 업데이트 뒤 `C-c a`로 에이전트가 시작되는지 확인하고, 문제가 있으면 `elpa/agent-shell-*`를 지우고 다시 시작합니다.
+
 **서명 확인.** GNU ELPA 패키지는 gpg로 서명을 확인한 뒤 설치합니다. Git for Windows에 들어 있는 gpg(MSYS 빌드)는 `D:/...` 같은 Windows 경로를 이해하지 못하는데, `user-lisp/init-package.el`이 자동으로 `/d/...` 형식으로 바꿔 줍니다. 서명 키는 `elpa/gnupg/`에 있습니다.
 
 **문제가 생기면:** `elpa/`는 Git이 추적하지 않으므로 Git으로 되돌릴 수 없습니다. 해당 패키지 폴더(`elpa/<패키지>-<버전>`)를 지우고 `M-x package-quickstart-refresh` 후 Emacs를 다시 시작하면 최신 버전으로 다시 설치됩니다. 전부 새로 받으려면 Emacs를 끈 상태에서 `elpa/`와 `package-quickstart.el`을 지우고 시작합니다.
@@ -80,8 +82,10 @@ scoop update emacs
 scoop update *                       # scoop으로 설치한 도구 전체 (git, ripgrep, fd, llvm, gcc, nodejs, uv, pwsh 등)
 rustup update                        # Rust와 rust-analyzer
 uv tool upgrade --all                # ty, ruff, Blinter
-npm update -g                        # typescript(tsc), typescript-language-server, bash-language-server
+npm update -g                        # typescript(tsc), typescript-language-server, bash-language-server, claude-agent-acp, qwen-code, gemini-cli
 ```
+
+- 코딩 에이전트(`C-c a`): `npm install -g @agentclientprotocol/claude-agent-acp @qwen-code/qwen-code @google/gemini-cli`로 설치하고 `npm update -g`로 올립니다. 업데이트 뒤 `qwen --help`, `gemini --help`에서 ACP 옵션 이름을 확인합니다. 이 설정은 Qwen Code를 `qwen --acp`로(`init-agent--qwen-acp-command`), Gemini CLI를 agent-shell 기본값 `gemini --experimental-acp`로 실행합니다. 옵션 이름이 바뀌면 이 값들을 고칩니다.
 
 - TypeScript: 전역 `tsc`가 7 이상이면 `tsc --lsp`를 언어 서버로 씁니다. 프로젝트의 `node_modules`에 TypeScript 5·6이 있으면 그 프로젝트에서는 `typescript-language-server`를 씁니다.
 - Python 디버거(debugpy)는 프로젝트마다 설치하므로 프로젝트에서 `uv sync --upgrade` 등으로 올립니다.

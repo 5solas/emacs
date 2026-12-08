@@ -15,6 +15,7 @@
 11. [셸 스크립트 (Bash/PowerShell/Batch)](#11-셸-스크립트-bashpowershellbatch)
 12. [Org와 Jira 대시보드](#12-org와-jira-대시보드)
 13. [LLM (사내 게이트웨이)](#13-llm-사내-게이트웨이)
+   - [코딩 에이전트](#13-1-코딩-에이전트)
 14. [환경 점검](#14-환경-점검-m-x-init-env-check)
 15. [테스트](#15-테스트)
 16. [문제 해결](#16-문제-해결)
@@ -34,6 +35,7 @@
 | Rust | `scoop install rustup` 후 `rustup component add rust-analyzer` | rust-analyzer |
 | uv | `scoop install uv` 후 `uv tool install ty ruff Blinter` | Python 언어 서버(ty)·포맷(ruff), Batch 린트(Blinter) |
 | Node.js | `scoop install nodejs` 후 `npm install -g typescript bash-language-server typescript-language-server` | TypeScript, Bash 언어 서버 |
+| 코딩 에이전트 | `npm install -g @agentclientprotocol/claude-agent-acp @qwen-code/qwen-code @google/gemini-cli` | `C-c a`(Claude Code, Qwen Code, Gemini CLI). 13-1절 |
 | ShellCheck, shfmt | `scoop install shellcheck shfmt` | Bash 진단·포맷 |
 | universal-ctags | `scoop install universal-ctags` | C/C++ tags 탐색(citre, `ctags`·`readtags`) |
 | PowerShell 7 | `scoop install pwsh` | PowerShell 언어 서버, `M-x init-shell-pwsh` |
@@ -81,7 +83,8 @@ emacsclientw --server-file=D:/work/emacs/main/server/server -c
 | tree-sitter 문법 설치 | `M-x init-prog-install-grammars` (git, gcc 필요, 약 30초) | C/C++/Rust/Python/TypeScript/TSX/Bash 강조·들여쓰기 |
 | PowerShell 언어 서버 설치 | `M-x powershell-install-langserver` | `.ps1` 진단·완성 |
 | Jira 서버 주소와 토큰 | 3절 | `C-c j` |
-| LLM 게이트웨이 주소와 키 | 13절 | `C-c l` |
+| LLM 게이트웨이 주소와 키 | 13절 | `C-c l`, `C-c a`의 Qwen Code |
+| Claude Code·Gemini CLI 로그인 | 13-1절 | `C-c a` |
 | Python 디버거 | 프로젝트에서 `uv add --dev debugpy` | `M-x dape`(Python) |
 
 문법을 설치하지 않으면 해당 파일은 기존 모드(`c-mode`, `python-mode` 등)로 열리고, 언어 서버는 그대로 붙습니다.
@@ -422,6 +425,53 @@ C/C++ 버퍼(`c-ts-mode`, `c++-ts-mode`, `c-mode`, `c++-mode`)에서 정의 찾�
 
 대화 버퍼에서는 `C-c RET`로도 보낼 수 있습니다(gptel 기본 키). 응답은 스트리밍으로 받습니다(Windows 기본 curl 사용). 사내 게이트웨이에 대한 실제 호출은 아직 검증하지 않았고, 로컬 가짜 서버로 요청 경로, `Authorization: Bearer` 헤더, 한글 송수신, 스트리밍을 확인했습니다.
 
+## 13-1. 코딩 에이전트
+
+[agent-shell](https://github.com/xenodium/agent-shell)로 ACP(Agent Client Protocol) 코딩 에이전트를 Emacs 버퍼에서 씁니다. `user-lisp/init-agent.el`이 설정합니다. 시작할 때는 agent-shell을 로드하지 않고 `C-c a`를 처음 쓸 때 로드합니다.
+
+`C-c a`(`init-agent-start`)를 누르고 에이전트를 고르면 대화 버퍼가 열립니다.
+
+| 항목 | 필요한 프로그램 | 인증 |
+|---|---|---|
+| Claude Code | `claude-agent-acp` | 기존 Claude Code 로그인(개인 계정) |
+| Gemini CLI | `gemini` (`--experimental-acp`로 실행) | 기존 Google 로그인(개인 계정) |
+| Qwen Code (회사 게이트웨이) | `qwen` (`--acp`로 실행) | 13절의 사내 게이트웨이 주소·모델·키 |
+
+### 설치
+
+```powershell
+npm install -g @agentclientprotocol/claude-agent-acp @qwen-code/qwen-code @google/gemini-cli
+```
+
+프로그램이 PATH에 없으면 `C-c a`가 "qwen이(가) 없습니다. 설치: npm install -g @qwen-code/qwen-code"처럼 설치 명령을 알려 줍니다. npm 전역 설치물은 Windows에서 `.cmd` 파일이지만 Emacs가 그대로 실행하므로 따로 설정할 것은 없습니다.
+
+### 처음 로그인 (Claude Code, Gemini CLI)
+
+Emacs 안에서는 로그인 창을 띄우지 않고, 터미널에서 각 도구로 한 번 로그인해 둔 정보를 씁니다.
+
+- Claude Code: 터미널에서 `claude`를 실행해 로그인합니다(`claude-agent-acp`가 같은 로그인 정보를 씀).
+- Gemini CLI: 터미널에서 `gemini`를 실행해 "Login with Google"로 로그인합니다.
+
+### 회사 게이트웨이 (Qwen Code)
+
+13절의 gptel 설정을 그대로 함께 씁니다. 따로 설정할 것은 없습니다.
+
+- 주소: `init-llm-gateway-protocol` + `init-llm-gateway-host` + 엔드포인트에서 `/chat/completions`를 뺀 경로. 예: `https://llm-gw.example.com/v1` (포트가 있으면 `https://llm-gw.example.com:8443/v1`)
+- 모델: `init-llm-gateway-models`의 첫 모델
+- 키: authinfo의 `machine <호스트> login apikey` 항목
+
+주소는 `OPENAI_BASE_URL`, 모델은 `OPENAI_MODEL`, 키는 `OPENAI_API_KEY` 환경 변수로 `qwen` 프로세스에만 넘깁니다. 키는 파일·로그·`*Messages*`에 남기지 않습니다. Qwen Code는 처음 인증할 때 `~/.qwen/settings.json`에 인증 방식(`"selectedType": "openai"`)만 기록하고 키는 기록하지 않습니다(확인함). 주소·모델·키가 없으면 13절과 같은 안내가 나옵니다(모델이 없으면 "init-llm-gateway-models에 모델을 설정하세요").
+
+### 목록 바꾸기
+
+목록은 `init-agent-definitions`(이름과 시작 함수의 짝)입니다. 나중에 게이트웨이용 Claude Code 같은 항목을 하나 추가할 수 있습니다.
+
+### 검증 범위
+
+- 확인함: 키·환경 변수·인증 전달과 키 누출 없음(자동 테스트), Qwen Code를 가짜 게이트웨이 주소로 띄워 ACP 연결·인증·세션 생성까지(대화는 보내지 않음).
+- 미검증: 실제 사내 게이트웨이로의 Qwen Code 호출, Claude Code·Gemini CLI 대화 버퍼에서의 한글 질문·응답(개인 계정으로 GUI에서 직접 확인 필요).
+- 이미 열린 Qwen 셸을 저장된 세션으로 다시 열면(agent-shell 세션 복원) 이 설정을 거치지 않으므로 `C-c a`로 새로 시작하세요.
+
 ## 14. 환경 점검 (`M-x init-env-check`)
 
 ```text
@@ -471,14 +521,15 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 | `init-modules-test.el` | 모듈이 없거나 오류가 나도 나머지가 로드되는지 |
 | `init-package-test.el` | MSYS gpg로 Windows 경로의 keyring에서 서명 확인 |
 | `init-quickstart-test.el` | 시작 중 설치 시 quickstart 갱신 지연과 복구 |
-| `startup-test.el` | 시작 직후 transient·dired가 로드되지 않았는지, browse-url 미리 지정 값, `C-c j` 메뉴 |
+| `startup-test.el` | 시작 직후 transient·dired·agent-shell이 로드되지 않았는지, browse-url 미리 지정 값, `C-c j` 메뉴, `C-c a` |
 | `init-completion-test.el` | 완성 스타일, 키, ripgrep·fd·xref의 한글 검색 |
 | `init-recent-test.el` | 최근 파일 목록·화면 키·한글 경로, 시작 조건(GUI는 `EMACS_TEST_GUI=1`) |
 | `init-git-test.el` | scoop shim 해석, Magit 연결 |
 | `init-prog-test.el` | 언어 서버 선택, 실제 Python/C/Rust/TypeScript 진단, 포맷, dape |
 | `init-shell-test.el` | 모드 연결, 배치 파일 cp949 저장·실행·Blinter, Bash/PowerShell 진단 |
 | `init-org-test.el` | Org 버전 보장, 대시보드, 메뉴 항목, 시간 기록 |
-| `init-llm-test.el` | 게이트웨이 백엔드 구성, authinfo 키, 안내 오류 |
+| `init-llm-test.el` | 게이트웨이 백엔드 구성, authinfo 키, 기본 주소, 안내 오류 |
+| `init-agent-test.el` | `C-c a`, 에이전트 목록, Qwen Code 환경 변수·키 전달(포트 포함, 키 누출 없음), 설치 안내 |
 | `init-input-test.el` | 3벌식 390 입력, 전환 키, 한자 키, 검색 중 전환 |
 | `init-font-test.el` | 글꼴 적용과 새 창·데몬 창 |
 | `user-lisp-test.el` | 모든 모듈이 새 `emacs -Q`에서 경고 없이, 설치 시도 없이 컴파일되는지 |
@@ -506,6 +557,8 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 | 이슈 키가 엉뚱하게 잡힘 | `UTF-8`, `SHA-256`처럼 대문자-숫자 형태의 단어도 키로 인식됨. `C-u`로 직접 입력 |
 | 이슈 키를 못 찾음 (org-jira 댓글 항목 안) | 이슈 제목 줄에서 실행하거나 `C-u`로 입력 |
 | `C-c l`에서 키 오류 | `.authinfo`의 `machine`이 `init-llm-gateway-host`와 똑같은지(포트 포함), `login apikey`인지 확인 |
+| `C-c a`에서 "...이(가) 없습니다" | 안내된 `npm install -g ...` 실행 후 `where.exe qwen` 등으로 PATH 확인. PATH를 바꿨으면 Emacs 다시 시작 |
+| Claude Code·Gemini CLI가 인증에 실패 | 터미널에서 `claude`나 `gemini`로 한 번 로그인했는지 확인(13-1절) |
 | 한글이 깨짐 | `C-x RET r`로 인코딩 지정. 섞인 출력인지 확인(5절) |
 
 ## 17. 단축키 요약
@@ -514,6 +567,7 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 |---|---|---|
 | `C-c j` | Jira 메뉴 (대시보드 `a`, 작업 로그 `t` 포함) | 4, 12 |
 | `C-c l l/s/r/m` | LLM 대화/보내기/다시 쓰기/메뉴 | 13 |
+| `C-c a` | 코딩 에이전트 시작(Claude Code, Gemini CLI, Qwen Code) | 13-1 |
 | `C-c c a/r/f` | 코드 액션/이름 바꾸기/포맷 | 10 |
 | `M-.`, `M-?` | 정의/참조 찾기 (C/C++는 Eglot에서 못 찾으면 citre tags로 이어 찾음) | 10 |
 | `C-x g` | Magit | 9 |
