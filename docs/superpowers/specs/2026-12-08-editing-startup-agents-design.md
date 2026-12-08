@@ -99,3 +99,13 @@
 - 시작 화면 버퍼의 모양(위 동작을 만족하는 범위에서).
 - 브라우저 프로그램 변수를 미리 정하는 정확한 위치와 변수 목록(Emacs 31.1 `browse-url.el`에서 PATH 검색을 하는 defcustom 전부).
 - 항목별 작업 순서와 브랜치 분할. 단, 시작 시간 측정은 최근 파일 기능을 넣은 뒤에 최종값을 잰다.
+
+## 추가: 글꼴 프리셋 (2026-12-09 승인)
+
+### 7. 글꼴 프리셋 (`init-font.el` 확장)
+- 의도: 한글을 지원하는 코딩 글꼴 여러 개 중에서 골라 쓴다. 영문·한글을 한 글꼴 안에서 맞춘 글꼴만 프리셋으로 두어 2칸 정렬이 깨지지 않게 한다.
+- 프리셋: "Monoplex KR Nerd Font"(기본값 유지), "Jetendard", "Yeomil Mono", "Source Han Mono K".
+- `M-x init-font-select`: 프리셋 중 설치된 글꼴만 후보로 보여 주고, 고르면 바로 적용(기존 `init-font-apply` 방식: default·fixed-pitch·한글 fontset)한 뒤 `init-font-family`를 `custom.el`에 저장해 다음 시작에도 유지. 그래픽 프레임이 아니거나 설치된 프리셋이 없으면 이유를 알려 줌. 전용 키는 두지 않음.
+- 설치(사용자 승인): Source Han Mono K는 `scoop install nerd-fonts/Source-Han-Mono-K`(OFL-1.1). Yeomil Mono는 GitHub `taevel02/yeomil-mono` 릴리스의 TTF를 사용자 글꼴 폴더에 설치(라이선스·글꼴 이름을 저장소에서 확인, OFL이 아니거나 이름이 다르면 멈추고 보고). Jetendard는 이미 설치됨.
+- 한자: Source Han Mono K는 한자를 포함. 나머지는 지금처럼 Windows 대체 글꼴.
+- 비목표: 영문·한글 글꼴을 따로 고르는 조합(한글 2칸 정렬이 깨질 수 있어 제외).

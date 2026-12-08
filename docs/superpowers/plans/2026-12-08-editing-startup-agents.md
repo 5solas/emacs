@@ -191,3 +191,25 @@
 - [ ] **Step 2: 사용자에게 목록을 보여 주고 확인받기.**
 - [ ] **Step 3: 삭제** — `git worktree remove .claude/worktrees/modern-config`, `git branch -d <합쳐진 것들>`, `git branch -D hgjo/modern-config`, `git push origin --delete <원격 브랜치들>`.
 - [ ] **Step 4: 확인** — `git branch -a`에 main과 남기기로 한 브랜치만 남음.
+
+### Task 8: 글꼴 프리셋 (Task 6 전에 실행)
+
+**Files:**
+- Modify: `user-lisp/init-font.el`, `test/init-font-test.el`, `docs/usage.md`(7절·단축키 요약 없음), `docs/update.md`(글꼴 설치·업데이트), `README.md`(기능 표)
+
+**Interfaces:**
+- Produces:
+  - `init-font-presets` (defcustom, `'("Monoplex KR Nerd Font" "Jetendard" "Yeomil Mono" "Source Han Mono K")`).
+  - `(init-font-available-presets &optional frame) → list of string`: `find-font`로 설치 확인된 프리셋만, 순서 유지.
+  - `(init-font-select family)` (interactive, `completing-read`로 설치된 프리셋 중 선택): `init-font-family`를 FAMILY로 두고 `init-font-apply`, 성공하면 `customize-save-variable`로 저장. 적용 실패 시 저장하지 않고 이유를 `user-error`로 알림.
+
+- [ ] **Step 1: 글꼴 설치** — `scoop install nerd-fonts/Source-Han-Mono-K`. Yeomil Mono는 GitHub 릴리스 TTF를 `%LOCALAPPDATA%\Microsoft\Windows\Fonts`에 복사하고 HKCU 글꼴 레지스트리에 등록(scoop 글꼴 매니페스트와 같은 방식). LICENSE가 OFL이고 family 이름이 "Yeomil Mono"인지 확인, 아니면 멈추고 보고. PowerShell `InstalledFontCollection`으로 두 이름이 보이는지 확인.
+- [ ] **Step 2: 실패하는 테스트 작성**
+  - `init-font-test-presets-default`: `init-font-presets`가 위 네 이름, `init-font-family` 기본값은 "Monoplex KR Nerd Font".
+  - `init-font-test-available-filters`: `find-font`를 `cl-letf`로 "Jetendard"만 있게 → `("Jetendard")`.
+  - `init-font-test-select-applies-and-saves`: `init-font-apply`→t, `customize-save-variable` 기록용으로 바꿈 → `(init-font-select "Yeomil Mono")` 뒤 `init-font-family`가 "Yeomil Mono"이고 저장 호출 인자가 `(init-font-family "Yeomil Mono")`.
+  - `init-font-test-select-failure-not-saved`: `init-font-apply`→nil → `user-error`, 저장 호출 없음, `init-font-family`는 원래 값.
+  - `EMACS_TEST_GUI=1`일 때만: 실제 GUI에서 설치된 각 프리셋으로 `init-font-apply` 후 `(face-attribute 'default :family)`와 한글 글자 `C-u C-x =`에 해당하는 `(font-at)` family가 그 글꼴.
+- [ ] **Step 3: 실패 확인 → Step 4: 구현 → Step 5: 통과 확인**(단일·전체, 시작 경고 `clean`).
+- [ ] **Step 6: 문서** — usage.md 7절(프리셋 목록, `M-x init-font-select`, 설치 방법, 한자 표시), update.md(글꼴 설치·업데이트: scoop 글꼴, Yeomil Mono 수동 업데이트), README 기능 표의 글꼴 행.
+- [ ] **Step 7: 커밋** — `Add Korean coding font presets with init-font-select`.
