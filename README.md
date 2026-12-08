@@ -28,6 +28,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 | 한글 입력 | Emacs 내장 3벌식 390 입력기. `C-\`, `S-SPC`, 한/영 키로 전환, 한자 키로 한자 변환 | `user-lisp/init-input.el` |
 | 편집 키 | 한 손 붙여넣기 `M-z`(`M-Z`는 zap), 실행 취소 `C-z`·다시 실행 `C-S-z`, 실행 취소 트리 vundo `C-c u` | `user-lisp/init-editing.el` |
 | 검색·탐색·자동완성 | vertico, orderless, marginalia, consult, embark, corfu, cape. ripgrep/fd/xref 한글 검색 | `user-lisp/init-completion.el` |
+| 최근 파일 시작 화면 | 인자 없이 시작하면 최근 파일 20개 화면(숫자 키로 열기), `C-x C-r` 전체 검색, `C-c r` 다시 열기 | `user-lisp/init-recent.el` |
 | Git | Magit (`C-x g`), scoop shim 대신 실제 git.exe 사용 | `user-lisp/init-git.el` |
 | 코딩 | tree-sitter 모드, Eglot(ty, rust-analyzer, clangd, TypeScript 7), ruff 포맷, dape 디버거(lldb-dap, debugpy) | `user-lisp/init-prog.el` |
 | 셸 스크립트 | Bash(bash-language-server, ShellCheck, shfmt), PowerShell(PowerShell Editor Services), Batch(Blinter 검사, 실행) | `user-lisp/init-shell.el` |
@@ -51,6 +52,7 @@ Windows 11의 한국어 환경에서 쓰는 GNU Emacs 31 개인 설정입니다.
 │   ├── init-input.el      ; 3벌식 390 입력
 │   ├── init-editing.el    ; 한 손 붙여넣기·실행 취소 키
 │   ├── init-completion.el ; 검색·탐색·자동완성
+│   ├── init-recent.el     ; 최근 파일 시작 화면
 │   ├── init-git.el        ; Magit
 │   ├── init-prog.el       ; C/C++/Rust/Python/TypeScript
 │   ├── init-shell.el      ; Bash/PowerShell/Batch

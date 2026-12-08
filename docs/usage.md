@@ -9,6 +9,7 @@
    - [편집 키 (한 손 붙여넣기와 실행 취소)](#6-1-편집-키-한-손-붙여넣기와-실행-취소)
 7. [기본 글꼴](#7-기본-글꼴)
 8. [검색·탐색·자동완성](#8-검색탐색자동완성)
+   - [최근 파일 시작 화면](#8-1-최근-파일-시작-화면)
 9. [Git (Magit)](#9-git-magit)
 10. [C/C++/Rust/Python/TypeScript 코딩](#10-ccrustpythontypescript-코딩)
 11. [셸 스크립트 (Bash/PowerShell/Batch)](#11-셸-스크립트-bashpowershellbatch)
@@ -261,6 +262,24 @@ Jira 설정 점검(Config Check): URL=OK (jira.example.com) | jira=OK | org-jira
 - Eglot(언어 서버) 후보는 입력할 때마다 서버에서 새로 받습니다.
 - consult 검색(`M-s r`, `M-s g`, `M-s d`)은 두 글자부터 시작하므로 "검색" 같은 두 음절 한글 단어도 찾습니다.
 
+## 8-1. 최근 파일 시작 화면
+
+인자 없이 Emacs를 시작하면 `*scratch*` 대신 최근에 연 파일 20개를 보여 주는 `*최근 파일*` 화면이 뜹니다. `user-lisp/init-recent.el`이 설정합니다.
+
+| 키 | 동작 |
+|---|---|
+| `1`~`9`, `0` | 1~10번째 파일 열기(`0`은 10번째) |
+| `RET` / 마우스 클릭 | 커서가 있는 줄(11번째 이후 포함)의 파일 열기 |
+| `g` | 목록 새로 고침 |
+| `q` | 화면 닫기 |
+| `C-x C-r` | 최근 파일 전체 검색(`consult-recent-file`, 어디서나) |
+| `C-c r` | 이 화면 다시 열기(`init-recent-show`, 어디서나) |
+
+- 보여 주는 개수는 `init-recent-display-count`(기본 20)로 바꿉니다. 목록은 최근 50개까지 기억하고, 지워졌거나 원격인 파일은 보여 주지 않습니다. 한글·공백이 든 경로도 그대로 표시되고 열립니다.
+- 기록하지 않는 파일: `elpa/`, `org-jira/`, `.git/` 안의 파일, 원격(TRAMP) 파일, 임시 폴더의 파일. `recentf-exclude`로 바꿉니다. 목록은 `recentf` 파일(Git이 무시)에 저장됩니다.
+- 이 화면이 뜨지 않는 경우: 명령줄로 파일을 줘서 시작할 때(그 파일만 보임), 데몬 서버, `emacsclient`로 연 새 프레임. 이때는 평소처럼 파일이 앞에 보이고 창도 나뉘지 않습니다.
+- 미검증: 데몬 서버·`emacsclient` 프레임에서 화면이 뜨지 않는 것은 Emacs 소스 확인만 했고 실행해 보지 않았습니다. 시작·인자 파일 확인은 GUI 테스트(`EMACS_TEST_GUI=1`)로만 돌립니다.
+
 ## 9. Git (Magit)
 
 - `C-x g`: 현재 저장소의 Magit 상태 버퍼를 엽니다. 처음 누를 때 로드되므로 시작 시간에는 영향이 없습니다.
@@ -441,6 +460,7 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 | `init-package-test.el` | MSYS gpg로 Windows 경로의 keyring에서 서명 확인 |
 | `init-quickstart-test.el` | 시작 중 설치 시 quickstart 갱신 지연과 복구 |
 | `init-completion-test.el` | 완성 스타일, 키, ripgrep·fd·xref의 한글 검색 |
+| `init-recent-test.el` | 최근 파일 목록·화면 키·한글 경로, 시작 조건(GUI는 `EMACS_TEST_GUI=1`) |
 | `init-git-test.el` | scoop shim 해석, Magit 연결 |
 | `init-prog-test.el` | 언어 서버 선택, 실제 Python/C/Rust/TypeScript 진단, 포맷, dape |
 | `init-shell-test.el` | 모드 연결, 배치 파일 cp949 저장·실행·Blinter, Bash/PowerShell 진단 |
@@ -484,6 +504,8 @@ $env:EMACS_TEST_GUI = '1'; emacs -Q --batch -l test/run-tests.el
 | `C-x g` | Magit | 9 |
 | `C-x b`, `M-y`, `M-s r/l/d/g`, `M-g i/o/e/f` | consult 검색·이동 | 8 |
 | `C-.`, `C-h B` | embark 동작 메뉴, 키 목록 | 8 |
+| `C-x C-r`, `C-c r` | 최근 파일 전체 검색, 최근 파일 화면 | 8-1 |
+| `1`~`9`, `0`, `RET`, `g`, `q` | 최근 파일 화면 안에서 열기·새로 고침·닫기 | 8-1 |
 | `C-\`, `S-SPC`, 한/영 | 한글/영문 전환 | 6 |
 | `M-z`, `M-Z` | 붙여넣기, 글자까지 지우기 | 6-1 |
 | `C-z`, `C-S-z` | 실행 취소, 다시 실행 | 6-1 |
